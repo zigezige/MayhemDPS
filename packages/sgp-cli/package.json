@@ -1,0 +1,23 @@
+{
+  "name": "@mayhemdps/sgp-cli",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./sync": "./src/sync.ts",
+    "./vite-plugin": "./src/vite-plugin.ts"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mayhemdps/shared": "workspace:*",
+    "tsx": "^4.19.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@mayhemdps/extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mayhemdps/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.300",
+    "esbuild": "^0.25.12",
+    "typescript": "^5.8.3",
+    "vite": "^6.1.0"
+  }
+}

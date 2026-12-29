@@ -1,0 +1,1 @@
+[{"id":1,"priority":1,"action":{"type":"modifyHeaders","requestHeaders":[{"header":"Origin","operation":"set","value":"https://www.wegame.com.cn"},{"header":"Referer","operation":"set","value":"https://www.wegame.com.cn/home/"}]},"condition":{"urlFilter":"|https://www.wegame.com.cn/api/v1/wegame.pallas.game.LolBattle/","resourceTypes":["xmlhttprequest","other"]}}]

@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+:root {
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #dce8f3;
+  background: #060b16;
+  font-variant-numeric: tabular-nums;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: #dce8f3;
+  background: radial-gradient(ellipse at 20% 0%, #10233a 0, transparent 42%), #060b16;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+.panel {
+  border: 1px solid rgb(200 170 110 / 34%);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgb(13 27 47 / 94%), rgb(7 15 29 / 97%));
+}
+
+.muted {
+  color: #8da0b5;
+}
+
+button.primary {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  background: linear-gradient(110deg, #0ac8b9, #1388c0);
+  color: #03121b;
+  font-weight: 700;
+}
+
+button.secondary {
+  border: 1px solid #27415a;
+  border-radius: 8px;
+  padding: 9px 13px;
+  background: #101d30;
+  color: #dce8f3;
+}
+
+input,
+select {
+  border: 1px solid #294056;
+  border-radius: 8px;
+  padding: 10px;
+  background: #081322;
+  color: #dce8f3;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border-bottom: 1px solid #18283b;
+  padding: 12px;
+  text-align: left;
+}
+
+th {
+  color: #8da0b5;
+  font-size: 13px;
+  font-weight: 500;
+}

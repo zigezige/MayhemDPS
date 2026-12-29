@@ -1,0 +1,13 @@
+{
+  "name": "mayhemdps",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm -r build",
+    "dev:web": "pnpm --filter @mayhemdps/web dev",
+    "build:extension": "pnpm --filter @mayhemdps/extension build",
+    "sync:sgp": "pnpm --filter @mayhemdps/sgp-cli start"
+  },
+  "devDependencies": { "typescript": "^5.8.3" }
+}
