@@ -458,6 +458,7 @@ export default function App() {
             fiveStackOnly={fiveStackOnly} onMode={setFiveStackOnly} onUpdate={handleUpdateFriendIds} />
           <SummaryDashboard fiveStackOnly={fiveStackOnly} awards={fiveStackAwards} summary={summary} year={year} checkpoint={checkpoint} champions={champions} />
           <MatchTable
+            key={`${profile.profileKey}:${year}:${fiveStackOnly}`}
             matches={activeMatches}
             squadEvaluations={squadEvaluations}
             champions={champions}

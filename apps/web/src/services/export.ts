@@ -3,6 +3,8 @@ import type { ExportBundle, MayhemMatch, PlayerProfile, SyncCheckpoint } from '@
 
 export async function exportElementToPng(element: HTMLElement, fileName: string): Promise<void> {
   const image = await toPng(element, {
+    // The mounted poster sits off screen. Reset only the export clone's offset.
+    style: { position: 'static', inset: 'auto' },
     pixelRatio: 2,
     backgroundColor: '#060b16',
     cacheBust: true,

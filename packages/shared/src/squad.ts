@@ -55,8 +55,8 @@ export interface FiveStackTeammateAward {
   wins: number;
   totalDamageToChampions: number;
   totalDamageTaken: number;
-  avgDamageToChampions: number;
-  avgDamageTaken: number;
+  avgDamageToChampions: number | null;
+  avgDamageTaken: number | null;
   avgCombinedContribution: number;
   bestMatch: TeammateHighlightMatch | null;
   worstMatch: TeammateHighlightMatch | null;
@@ -192,13 +192,13 @@ export function computeFiveStackAwards(
     return {
       puuid: key, riotId: latestRiotIdByPuuid?.get(key) ?? latest.riotId, games: games.length, wins: games.filter((g) => g.win).length,
       totalDamageToChampions, totalDamageTaken,
-      avgDamageToChampions: totalDamageToChampions / (dealt.length || 1),
-      avgDamageTaken: totalDamageTaken / (taken.length || 1),
+      avgDamageToChampions: dealt.length ? totalDamageToChampions / dealt.length : null,
+      avgDamageTaken: taken.length ? totalDamageTaken / taken.length : null,
       avgCombinedContribution: (totalDamageToChampions + totalDamageTaken) / (combined.length || 1),
       bestMatch: highlight(1), worstMatch: highlight(-1),
     };
   }).sort((a, b) => b.avgCombinedContribution - a.avgCombinedContribution
-    || b.avgDamageToChampions - a.avgDamageToChampions || b.games - a.games || a.puuid.localeCompare(b.puuid));
+    || (b.avgDamageToChampions ?? 0) - (a.avgDamageToChampions ?? 0) || b.games - a.games || a.puuid.localeCompare(b.puuid));
   const first = ranking[0];
   const last = ranking[ranking.length - 1];
   return { mvp: { ...first, highlightMatch: first.bestMatch }, lvp: { ...last, highlightMatch: last.worstMatch } };

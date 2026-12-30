@@ -16,6 +16,7 @@ import { ChampionBadge } from './ChampionBadge';
 import { AwardCards } from './SummaryDashboard';
 
 interface SharePosterProps {
+  posterId?: string;
   fiveStackOnly: boolean;
   awards: FiveStackAwards | null;
   profile: PlayerProfile;
@@ -44,9 +45,9 @@ function Highlight({ match, title, champions, damageKey }: {
   );
 }
 
-export function SharePoster({ fiveStackOnly, awards, profile, year, summary, champions }: SharePosterProps) {
+export function SharePoster({ posterId = 'share-poster', fiveStackOnly, awards, profile, year, summary, champions }: SharePosterProps) {
   return (
-    <article id="share-poster" className="panel space-y-6 bg-[radial-gradient(ellipse_at_top,#17314a,#060b16_65%)] p-9" style={{ position: 'fixed', left: '-10000px', top: 0, width: 720 }}>
+    <article id={posterId} className="panel space-y-6 bg-[radial-gradient(ellipse_at_top,#17314a,#060b16_65%)] p-9" style={{ position: 'fixed', left: '-10000px', top: 0, width: 720 }}>
       <header className="border-b border-[#c8aa6e]/40 pb-5">
         <div className="text-sm tracking-[0.25em] text-cyan-300">{fiveStackOnly ? 'MAYHEM · 5-STACK YEAR IN REVIEW' : 'MAYHEM · YEAR IN REVIEW'}</div>
         <h1 className="mt-2 text-3xl text-[#e2c78b]">{year} 海克斯大乱斗年终总结{fiveStackOnly && ' · 好友五排'}</h1>
@@ -82,7 +83,7 @@ export function SharePoster({ fiveStackOnly, awards, profile, year, summary, cha
       {fiveStackOnly && awards && (awards.mvp || awards.lvp) && (
         <section>
           <h2 className="mb-3 text-lg text-[#e2c78b]">好友五排 · 最强大腿 &amp; 最坑队友</h2>
-          <AwardCards awards={awards} champions={champions} compact />
+          <AwardCards awards={awards} champions={champions} />
         </section>
       )}
 

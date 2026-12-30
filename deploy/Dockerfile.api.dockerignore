@@ -1,0 +1,15 @@
+**
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.base.json
+!apps/desktop/package.json
+!apps/extension/package.json
+!apps/server/**
+!apps/web/**
+!packages/**
+**/node_modules
+**/dist
+**/.env*
+**/*.local
+**/*.log

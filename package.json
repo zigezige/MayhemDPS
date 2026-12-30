@@ -6,6 +6,10 @@
     "typecheck": "pnpm -r typecheck",
     "build": "pnpm -r build",
     "dev:web": "pnpm --filter @mayhemdps/web dev",
+    "dev:desktop": "pnpm --filter @mayhemdps/desktop dev",
+    "build:desktop": "pnpm --filter @mayhemdps/desktop bundle",
+    "dev:server": "pnpm --filter @mayhemdps/server dev",
+    "test:server": "pnpm --filter @mayhemdps/server test",
     "build:extension": "pnpm --filter @mayhemdps/extension build",
     "sync:sgp": "pnpm --filter @mayhemdps/sgp-cli start"
   },

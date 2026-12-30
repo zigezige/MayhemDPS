@@ -1,0 +1,75 @@
+services:
+  caddy:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+      target: web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - /srv/mayhemdps/downloads:/srv/downloads:ro
+      - certificates:/data
+      - config:/config
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+      target: api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://mayhemdps:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/mayhemdps
+      PUBLIC_BASE_URL: https://${DOMAIN}
+      TEAM_DEFAULT_AREA_ID: ${TEAM_DEFAULT_AREA_ID:-1}
+    networks: [default, database]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    networks: [database]
+    environment:
+      POSTGRES_USER: mayhemdps
+      POSTGRES_DB: mayhemdps
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - /srv/mayhemdps/pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "mayhemdps"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    networks: [database]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: mayhemdps
+      PGDATABASE: mayhemdps
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      TZ: Asia/Shanghai
+    volumes:
+      - ./backup.sh:/backup.sh:ro
+      - /srv/mayhemdps/backups:/backups
+    command: ["sh", "/backup.sh"]
+networks:
+  database:
+    internal: true
+volumes:
+  certificates:
+  config:

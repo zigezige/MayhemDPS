@@ -1,0 +1,408 @@
+.workspace-bar {
+  border-bottom: 1px solid #20354a;
+  background: #071324;
+}
+.brand,
+.mode-switch,
+.mode-switch button,
+.identity,
+.identity button,
+.tools,
+.team-tabs,
+.cover-row,
+.score-line,
+.game header,
+.hit > button,
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand {
+  color: #e2c78b;
+  font-size: 21px;
+  gap: 8px;
+}
+.mode-switch {
+  gap: 2px;
+  background: #060b16;
+  border: 1px solid #27415a;
+  border-radius: 10px;
+  padding: 3px;
+}
+.mode-switch button,
+.identity button {
+  padding: 8px 12px;
+  gap: 6px;
+  font-size: 14px;
+  color: #a3b6c9;
+}
+.mode-switch button[aria-pressed='true'] {
+  background: #17334a;
+  border-radius: 6px;
+  color: #77e8dc;
+}
+.identity {
+  margin-left: auto;
+  font-size: 14px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.identity strong {
+  color: #e2c78b;
+}
+.workspace-bar button:hover,
+.cloud button:hover {
+  color: #7beddf;
+}
+.cloud button.primary:hover {
+  color: #03121b;
+  filter: brightness(1.1);
+}
+.cloud button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.cloud :is(input, select) {
+  max-width: 100%;
+  accent-color: #0ac8b9;
+}
+.cloud :is(input, select, button):focus-visible,
+.workspace-bar button:focus-visible {
+  outline: 2px solid #0ac8b9;
+  outline-offset: 2px;
+}
+.cloud-login {
+  max-width: 450px;
+  margin: clamp(36px, 12vh, 144px) auto 0;
+  padding: clamp(22px, 5vw, 38px);
+  display: grid;
+  gap: 20px;
+}
+.cloud-login p {
+  line-height: 1.8;
+  font-size: 15px;
+}
+.cloud-login h1,
+.cloud h2,
+.tools h1 {
+  font-weight: 600;
+  color: #e2c78b;
+  font-size: 21px;
+}
+.cloud-login h1 {
+  font-size: 25px;
+  margin-bottom: -10px;
+}
+.cloud-login label,
+.invitation label {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  min-width: 0;
+}
+.cloud-login input,
+.invitation input {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+.cloud-link,
+.row-actions {
+  color: #65e0d3;
+}
+.team-tabs {
+  overflow-x: auto;
+  gap: 26px;
+  border-bottom: 1px solid #294056;
+  scrollbar-width: thin;
+}
+.team-tabs button {
+  white-space: nowrap;
+  padding: 18px 1px 14px;
+  border-bottom: 2px solid transparent;
+  color: #a4b7cc;
+}
+.team-tabs button[aria-current] {
+  color: #e2c78b;
+  border-color: #0ac8b9;
+}
+.cloud h2 {
+  font-size: 18px;
+  margin: 24px 0 12px;
+}
+.tools,
+.cover-row,
+.score-line,
+.game header,
+.hit > button,
+.row-actions {
+  flex-wrap: wrap;
+}
+.tools {
+  margin: 18px 0;
+}
+.cover-row,
+.game,
+.hit {
+  font-size: 14px;
+  padding: 14px 18px;
+  margin-bottom: 16px;
+}
+.coverage {
+  padding: 4px 9px;
+  background: #1b3048;
+  color: #bfdbfe;
+  border-radius: 5px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.coverage.complete {
+  color: #79ecda;
+  background: #0a353e;
+}
+.coverage.failed,
+.coverage.incomplete_limit {
+  color: #fcd593;
+  background: #372b21;
+}
+.problem {
+  padding: 12px 16px;
+  background: #371f2c;
+  color: #fecdd3;
+  border-radius: 8px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.grid-wrap {
+  overflow: auto;
+  max-height: 65vh;
+}
+.grid-wrap table {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.grid-wrap th {
+  position: sticky;
+  top: 0;
+  background: #0c1a2c;
+  z-index: 1;
+}
+.grid-wrap :is(th, td):not(:first-child) {
+  text-align: right;
+}
+.grid-wrap tr:hover {
+  background: #10263c;
+}
+.squad-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.squad-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 16px;
+  border: 1px solid #27415a;
+  border-radius: 10px;
+  background: #091524;
+  color: #92a8bd;
+}
+.squad-options button[aria-pressed='true'] {
+  border-color: #158d89;
+  color: #e0eaf4;
+  background: #0c2535;
+}
+.squad-options strong {
+  color: #e2c78b;
+}
+.score-line {
+  gap: 24px;
+  margin: 20px 0;
+}
+.score-line b {
+  color: #5eead4;
+  font-size: 24px;
+  font-weight: 500;
+}
+.game header,
+.game p,
+.hit p {
+  color: #a6b9cd;
+}
+.game header {
+  padding-bottom: 10px;
+}
+.player-line {
+  display: grid;
+  grid-template-columns: 1.25fr 1.5fr 1.2fr 1fr 1fr;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid #20354a;
+  padding: 9px 0;
+  overflow-wrap: anywhere;
+}
+.game p {
+  padding-top: 8px;
+  overflow-wrap: anywhere;
+}
+.hit {
+  margin: 12px 0;
+}
+.hit > button {
+  width: 100%;
+  text-align: left;
+}
+.hit strong {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.hit .game,
+.hit p {
+  margin-top: 14px;
+}
+.row-actions {
+  justify-content: flex-end;
+}
+.row-actions button {
+  padding: 8px 0;
+}
+.invitation {
+  margin: auto;
+  width: min(90vw, 540px);
+  padding: 22px;
+  color: #dce8f3;
+  overflow-wrap: anywhere;
+}
+.invitation h2 {
+  margin-top: 0;
+}
+.invitation > div {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  margin: 16px 0;
+}
+.invitation label {
+  flex: 1;
+}
+.invitation::backdrop {
+  background: #030912d9;
+}
+.member-form input:not([type='checkbox']) {
+  min-width: 140px;
+  flex: 1;
+}
+@media (max-width: 760px) {
+  .member-admin .grid-wrap {
+    max-height: none;
+  }
+  .member-admin table,
+  .member-admin tbody,
+  .member-admin tr {
+    display: block;
+  }
+  .member-admin thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(100%);
+  }
+  .member-admin tr {
+    padding: 12px;
+    border-bottom: 1px solid #294056;
+  }
+  .member-admin td,
+  .member-admin .grid-wrap td:not(:first-child) {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .member-admin td:first-child {
+    color: #e2c78b;
+    font-size: 16px;
+  }
+  .member-admin td:nth-child(4)::before {
+    content: '活跃前缀';
+    color: #a3b6c9;
+    flex-shrink: 0;
+  }
+  .member-admin td:nth-child(5)::before {
+    content: '最近活跃 / 上传';
+    color: #a3b6c9;
+    flex-shrink: 0;
+  }
+  .member-admin td:last-child {
+    border-top: 1px solid #294056;
+    margin-top: 6px;
+  }
+  .member-admin .row-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .workspace-bar > div {
+    justify-content: center;
+  }
+  .identity {
+    width: 100%;
+    justify-content: center;
+    gap: 8px;
+  }
+  .identity button {
+    padding: 6px;
+  }
+  .squad-options {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .squad-options button {
+    padding: 12px;
+    font-size: 14px;
+  }
+  .team-tabs {
+    gap: 20px;
+    font-size: 15px;
+  }
+  .tools,
+  .score-line {
+    gap: 8px;
+  }
+  .tools select[aria-label='选择成员'] {
+    flex: 1;
+    min-width: 100px;
+  }
+  .player-line {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .player-line span:nth-child(3) {
+    grid-column: 1/-1;
+  }
+  .game,
+  .hit,
+  .cover-row {
+    padding: 12px;
+  }
+  .grid-wrap {
+    border-radius: 10px;
+  }
+  .cloud .panel:not(#share-poster) {
+    min-width: 0;
+  }
+  .cloud table {
+    white-space: nowrap;
+  }
+  .cloud fieldset {
+    min-inline-size: 0;
+  }
+}

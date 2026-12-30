@@ -12,6 +12,7 @@ import {
 } from '@mayhemdps/shared';
 import type { ChampionInfo } from '../services/champions';
 import { ChampionBadge } from './ChampionBadge';
+import { TeammateAwards } from './TeammateAwards';
 
 interface SummaryDashboardProps {
   fiveStackOnly: boolean;
@@ -47,13 +48,12 @@ function PeakCard({ match, label, damageKey, champions }: {
   );
 }
 
-export function AwardCards({ awards, champions, compact = false }: {
+export function AwardCards({ awards, champions }: {
   awards: FiveStackAwards;
   champions: Record<number, ChampionInfo>;
-  compact?: boolean;
 }) {
   return (
-    <div className={compact ? 'grid grid-cols-2 gap-4' : 'grid gap-4 md:grid-cols-2'}>
+    <div className="grid grid-cols-2 gap-4">
       {(['mvp', 'lvp'] as const).map((key) => {
         const award = awards[key];
         if (!award) return null;
@@ -70,13 +70,12 @@ export function AwardCards({ awards, champions, compact = false }: {
               <div>累计总伤害<div className="text-[#e2c78b]">{formatInteger(award.totalDamageToChampions)}</div></div>
               <div>累计总承伤<div className="text-[#e2c78b]">{formatInteger(award.totalDamageTaken)}</div></div>
             </div>
-            {!compact && <div>场均伤害 + 承伤 {formatInteger(award.avgCombinedContribution)}</div>}
             <div className="border-t border-[#254058] pt-3 text-cyan-200">
               {best ? '最强一局（单场伤害最高）' : '最坑一局（单场伤害最低）'}
             </div>
             {game ? <>
               <div className="flex items-center justify-between gap-2">
-                <ChampionBadge championId={game.championId} champions={champions} compact={compact} />
+                <ChampionBadge championId={game.championId} champions={champions} compact />
                 <span className={game.win ? 'rounded bg-teal-900/50 px-2 text-teal-200' : 'rounded bg-rose-950/50 px-2 text-rose-200'}>{game.win ? '胜' : '负'}</span>
               </div>
               <div>{formatBeijingDate(game.startTimeMs)} · {formatDuration(game.durationSec)} · {game.kills}/{game.deaths}/{game.assists}</div>
@@ -109,7 +108,7 @@ export function SummaryDashboard({ fiveStackOnly, awards, summary, year, checkpo
       {fiveStackOnly && !summary.validMatchesCount && (
         <p className="panel p-5 text-sm">暂无有效五排。请添加至少 4 位同队好友，并勾选对局。</p>
       )}
-      {fiveStackOnly && awards && (awards.mvp || awards.lvp) && <AwardCards awards={awards} champions={champions} />}
+      {fiveStackOnly && awards && (awards.mvp || awards.lvp) && <TeammateAwards awards={awards} champions={champions} />}
 
       <div className="grid gap-4 md:grid-cols-2">
         {[
