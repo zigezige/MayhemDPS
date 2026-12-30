@@ -4,11 +4,15 @@ RUN npm install -g pnpm@11.7.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY apps/desktop/package.json apps/desktop/package.json
 COPY apps/extension/package.json apps/extension/package.json
+COPY apps/server/package.json apps/server/package.json
+COPY apps/web/package.json apps/web/package.json
+COPY packages/shared/package.json packages/shared/package.json
+COPY packages/sgp-cli/package.json packages/sgp-cli/package.json
+RUN pnpm install --frozen-lockfile
 COPY apps/server apps/server
 COPY apps/web apps/web
 COPY packages packages
-RUN pnpm install --frozen-lockfile \
- && pnpm --filter @mayhemdps/shared build \
+RUN pnpm --filter @mayhemdps/shared build \
  && pnpm --filter @mayhemdps/server build \
  && pnpm --filter @mayhemdps/web build
 # Keep the workspace source entry for development and expose compiled ESM in the image.
