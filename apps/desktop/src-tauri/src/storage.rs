@@ -67,12 +67,17 @@ pub fn origin(input: &str) -> Result<String, String> {
     let dev = cfg!(debug_assertions)
         && url.scheme() == "http"
         && matches!(url.host_str(), Some("localhost" | "127.0.0.1"));
-    if (!dev && url.scheme() != "https")
+    let ipv4_http = url.scheme() == "http"
+        && url
+            .host_str()
+            .and_then(|h| h.parse::<std::net::Ipv4Addr>().ok())
+            .is_some_and(|ip| ip.octets()[0] != 0 && !ip.is_loopback());
+    if (!dev && !ipv4_http && url.scheme() != "https")
         || url.host_str().is_none()
         || !url.username().is_empty()
         || url.password().is_some()
     {
-        return Err("服务器地址必须使用 HTTPS 且不能包含账号密码。".into());
+        return Err("服务器地址必须使用 HTTPS（或纯 IPv4 HTTP）且不能包含账号密码。".into());
     }
     Ok(url.origin().ascii_serialization())
 }

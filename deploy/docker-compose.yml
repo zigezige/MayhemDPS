@@ -1,9 +1,16 @@
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   caddy:
     build:
       context: ..
       dockerfile: deploy/Dockerfile.api
       target: web
+    logging: *logging
     restart: unless-stopped
     depends_on:
       api:
@@ -13,7 +20,7 @@ services:
     ports: ["80:80", "443:443"]
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - /srv/mayhemdps/downloads:/srv/downloads:ro
+      - ${DATA_DIR:-/srv/mayhemdps}/downloads:/srv/downloads:ro
       - certificates:/data
       - config:/config
   api:
@@ -21,6 +28,7 @@ services:
       context: ..
       dockerfile: deploy/Dockerfile.api
       target: api
+    logging: *logging
     restart: unless-stopped
     depends_on:
       postgres:
@@ -32,11 +40,13 @@ services:
     networks: [default, database]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1))"]
+      start_period: 15s
       interval: 15s
       timeout: 5s
       retries: 5
   postgres:
     image: postgres:16-alpine
+    logging: *logging
     restart: unless-stopped
     networks: [database]
     environment:
@@ -44,7 +54,7 @@ services:
       POSTGRES_DB: mayhemdps
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
     volumes:
-      - /srv/mayhemdps/pgdata:/var/lib/postgresql/data
+      - ${DATA_DIR:-/srv/mayhemdps}/pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "mayhemdps"]
       interval: 5s
@@ -52,6 +62,7 @@ services:
       retries: 10
   backup:
     image: postgres:16-alpine
+    logging: *logging
     restart: unless-stopped
     networks: [database]
     depends_on:
@@ -65,7 +76,7 @@ services:
       TZ: Asia/Shanghai
     volumes:
       - ./backup.sh:/backup.sh:ro
-      - /srv/mayhemdps/backups:/backups
+      - ${DATA_DIR:-/srv/mayhemdps}/backups:/backups
     command: ["sh", "/backup.sh"]
 networks:
   database:

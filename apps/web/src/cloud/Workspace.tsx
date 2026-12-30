@@ -202,7 +202,7 @@ export function Workspace({ invited, takeInvitation }: { invited: boolean; takeI
                   服务器地址
                   <input
                     type="url"
-                    placeholder="https://team.example.com"
+                    placeholder="https://team.example.com 或 http://1.2.3.4"
                     value={server}
                     onChange={(e) => setServer(e.target.value)}
                   />

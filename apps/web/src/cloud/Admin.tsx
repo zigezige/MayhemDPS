@@ -24,11 +24,29 @@ function Invitation({ value, close }: { value: MemberInvitation; close: () => vo
             <button
               className="secondary"
               onClick={async () => {
+                if (navigator.clipboard?.writeText) {
+                  try {
+                    await navigator.clipboard.writeText(text);
+                    set(label + '已复制');
+                    return;
+                  } catch {
+                    // 浏览器拒绝剪贴板访问时尝试传统复制。
+                  }
+                }
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.readOnly = true;
+                textarea.style.cssText = 'position: fixed; left: -9999px';
+                (ref.current ?? document.body).appendChild(textarea);
                 try {
-                  await navigator.clipboard.writeText(text);
+                  textarea.focus({ preventScroll: true });
+                  textarea.select();
+                  if (!document.execCommand('copy')) throw new Error();
                   set(label + '已复制');
                 } catch {
                   set('复制失败，请选中内容后手动复制');
+                } finally {
+                  textarea.remove();
                 }
               }}
             >

@@ -5,12 +5,16 @@ import { ApiError, baseUrl, hash, id, issue, label, puuid, requireValue, secret 
 import type { Database, SQL } from './db.js';
 
 const cookie = 'mdps_session';
-const options = {
-  path: '/',
-  httpOnly: true,
-  sameSite: 'lax' as const,
-  secure: process.env.NODE_ENV === 'production' || baseUrl().startsWith('https:'),
-  maxAge: 90 * 86400,
+const cookieOptions = () => {
+  const insecureHttp =
+    process.env.ALLOW_INSECURE_HTTP === 'true' && baseUrl().startsWith('http://');
+  return {
+    path: '/',
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    secure: !insecureHttp && (process.env.NODE_ENV === 'production' || baseUrl().startsWith('https:')),
+    maxAge: 90 * 86400,
+  };
 };
 async function identify(
   db: Database,
@@ -53,14 +57,14 @@ async function identify(
         "UPDATE web_sessions SET expires_at=now()+interval '90 days',last_seen_at=now() WHERE session_hash=$1 AND revoked_at IS NULL AND last_seen_at <= now()-interval '5 minutes' RETURNING id",
         [digest],
       );
-      if (refreshed.length) reply.setCookie(cookie, key, options);
+      if (refreshed.length) reply.setCookie(cookie, key, cookieOptions());
     } else if (kind === 'exchange') {
       const value = secret();
       await tx.query(
         "INSERT INTO web_sessions(team_id,member_id,token_id,session_hash,expires_at) VALUES($1,$2,$3,$4,now()+interval '90 days')",
         [m.teamId, m.id, tokenId, hash(value)],
       );
-      reply.setCookie(cookie, value, options);
+      reply.setCookie(cookie, value, cookieOptions());
     }
     const [team] = await tx.query<TeamInfo>('SELECT * FROM teams WHERE id=$1', [m.teamId]);
     return { team, member, role: m.role, isAdmin: m.role === 'admin' };

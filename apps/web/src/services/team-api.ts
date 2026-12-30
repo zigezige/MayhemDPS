@@ -21,6 +21,16 @@ export type AdminMember = TeamMember & {
 export type MemberInput = Pick<TeamMember, 'riotId' | 'displayName' | 'syncEnabled'>;
 export type Credentials = { serverUrl: string; token: string };
 
+function isAllowedHttpIpv4(hostname: string) {
+  const parts = hostname.split('.');
+  return (
+    parts.length === 4 &&
+    parts[0] !== '0' &&
+    parts[0] !== '127' &&
+    parts.every((part) => /^(0|[1-9][0-9]{0,2})$/.test(part) && Number(part) <= 255)
+  );
+}
+
 export function serverOrigin(value: string) {
   let url: URL;
   try {
@@ -30,8 +40,9 @@ export function serverOrigin(value: string) {
   }
   const loopback =
     import.meta.env?.DEV && url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname);
-  if ((!loopback && url.protocol !== 'https:') || url.username || url.password)
-    throw new Error('服务器地址必须使用 HTTPS 且不能包含账号密码');
+  const ipv4Http = url.protocol === 'http:' && isAllowedHttpIpv4(url.hostname);
+  if ((!loopback && !ipv4Http && url.protocol !== 'https:') || url.username || url.password)
+    throw new Error('服务器地址必须使用 HTTPS（或纯 IPv4 HTTP）且不能包含账号密码');
   return url.origin;
 }
 export function parseInvitation(value: string): { serverUrl?: string; token: string } {

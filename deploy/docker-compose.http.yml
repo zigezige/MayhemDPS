@@ -1,0 +1,11 @@
+services:
+  caddy:
+    ports: !override
+      - "${HTTP_PORT:-18874}:80"
+    volumes: !override
+      - ./Caddyfile.proxy:/etc/caddy/Caddyfile:ro
+      - ${DATA_DIR:-/srv/mayhemdps}/downloads:/srv/downloads:ro
+  api:
+    environment:
+      PUBLIC_BASE_URL: http://${DOMAIN:?set DOMAIN}:${HTTP_PORT:-18874}
+      ALLOW_INSECURE_HTTP: "true"

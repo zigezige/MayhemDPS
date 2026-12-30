@@ -1,0 +1,7 @@
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:${PROXY_PORT:-8080}:80"
+    volumes: !override
+      - ./Caddyfile.proxy:/etc/caddy/Caddyfile:ro
+      - ${DATA_DIR:-/srv/mayhemdps}/downloads:/srv/downloads:ro
