@@ -5,12 +5,17 @@ interface ChampionBadgeProps {
   championId: number;
   champions: Record<number, ChampionInfo>;
   compact?: boolean;
+  /** 覆盖默认尺寸（compact 32 / 常规 42）。 */
+  size?: number;
+  /** 只显示头像，名字仅用于辅助技术。 */
+  iconOnly?: boolean;
 }
 
-export function ChampionBadge({ championId, champions, compact = false }: ChampionBadgeProps) {
+export function ChampionBadge({ championId, champions, compact = false, size, iconOnly = false }: ChampionBadgeProps) {
   const [imageFailed, setImageFailed] = useState(false);
   const champion = champions[championId];
-  const size = compact ? 32 : 42;
+  const pixels = size ?? (compact ? 32 : 42);
+  const name = champion?.name ?? `英雄 ${championId}`;
 
   useEffect(() => {
     setImageFailed(false);
@@ -21,23 +26,25 @@ export function ChampionBadge({ championId, champions, compact = false }: Champi
       {champion && !imageFailed ? (
         <img
           src={champion.image}
-          alt={champion.name}
-          width={size}
-          height={size}
+          alt={iconOnly ? name : ''}
+          width={pixels}
+          height={pixels}
           crossOrigin="anonymous"
           onError={() => setImageFailed(true)}
-          className="rounded-full border border-[#c8aa6e]/60 object-cover"
+          className="shrink-0 rounded-full bg-well object-cover"
+          style={{ width: pixels, height: pixels }}
         />
       ) : (
         <span
-          aria-label={champion?.name ?? `英雄 ${championId}`}
-          className="grid shrink-0 place-items-center rounded-full border border-[#c8aa6e]/60 bg-[#16253a] text-sm font-semibold text-[#e2c78b]"
-          style={{ width: size, height: size }}
+          role="img"
+          aria-label={name}
+          className="grid shrink-0 place-items-center rounded-full bg-well font-bold text-sub"
+          style={{ width: pixels, height: pixels, fontSize: Math.round(pixels * 0.38) }}
         >
           {champion?.name.slice(0, 1) ?? championId}
         </span>
       )}
-      <span className="truncate">{champion?.name ?? `英雄 ${championId}`}</span>
+      {!iconOnly && <span className="truncate">{name}</span>}
     </span>
   );
 }

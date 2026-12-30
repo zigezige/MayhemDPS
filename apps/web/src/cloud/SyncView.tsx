@@ -7,7 +7,7 @@ export function SyncView({ active }: { active: ActiveSyncRun | null }) {
   return (
     <>
       {active && (
-        <p className="panel mb-4 p-4 text-teal-200">
+        <p className="panel mb-2 border-l-[6px] border-brand px-4 py-3 text-win-ink">
           {active.riotId} 正在同步，租约至 {date(active.leaseExpiresAt)}
         </p>
       )}

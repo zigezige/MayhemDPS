@@ -12,6 +12,7 @@ import {
 } from '@mayhemdps/shared';
 import type { ChampionInfo } from '../services/champions';
 import { ChampionBadge } from './ChampionBadge';
+import { winRateClass } from './kda';
 import { TeammateAwards } from './TeammateAwards';
 
 interface SummaryDashboardProps {
@@ -23,64 +24,89 @@ interface SummaryDashboardProps {
   champions: Record<number, ChampionInfo>;
 }
 
-function PeakCard({ match, label, damageKey, champions }: {
+/** 胜蓝负红的胜率环。 */
+export function WinRateRing({ wins, losses, size = 88 }: { wins: number; losses: number; size?: number }) {
+  const total = wins + losses;
+  const stroke = Math.round(size * 0.14);
+  const radius = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const winLength = total ? (wins / total) * circumference : 0;
+  return (
+    <div className="ring-chart" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" strokeWidth={stroke}
+          stroke={total ? 'var(--color-loss)' : 'var(--color-line)'} />
+        {total > 0 && (
+          <circle cx={size / 2} cy={size / 2} r={radius} fill="none" strokeWidth={stroke}
+            stroke="var(--color-win)" strokeDasharray={`${winLength} ${circumference}`} />
+        )}
+      </svg>
+      <strong>{total ? formatPercent(wins / total) : '—'}</strong>
+    </div>
+  );
+}
+
+function Peak({ match, label, damageKey, champions }: {
   match: MayhemMatch | null;
   label: string;
   damageKey: 'damageToChampions' | 'damageTaken';
   champions: Record<number, ChampionInfo>;
 }) {
   return (
-    <article className="panel min-w-[250px] flex-1 p-5">
-      <div className="muted">{label}</div>
+    <article className="peak">
+      <div className="stat-label">{label}</div>
       {match ? (
         <>
-          <div className="my-3 flex items-center justify-between gap-3">
-            <ChampionBadge championId={match.championId} champions={champions} />
-            <span className={`rounded-full px-2 py-1 text-sm ${match.win ? 'bg-teal-900/50 text-teal-200' : 'bg-rose-950/50 text-rose-200'}`}>
-              {match.win ? '胜利' : '失败'}
-            </span>
+          <div className="flex items-center justify-between gap-3">
+            <ChampionBadge championId={match.championId} champions={champions} compact />
+            <span className={`tag ${match.win ? 'blue' : 'red'}`}>{match.win ? '胜利' : '失败'}</span>
           </div>
-          <strong className="text-3xl text-[#e2c78b]">{formatInteger(match[damageKey] ?? 0)}</strong>
-          <div className="muted mt-2 text-sm">{formatBeijingDate(match.startTimeMs)} · {match.kills}/{match.deaths}/{match.assists} · {formatDuration(match.durationSec)}</div>
+          <strong className="stat-value">{formatInteger(match[damageKey] ?? 0)}</strong>
+          <div className="flex flex-wrap gap-x-3 text-xs text-sub">
+            <span>{formatBeijingDate(match.startTimeMs)}</span>
+            <span>{match.kills} / {match.deaths} / {match.assists}</span>
+            <span>{formatDuration(match.durationSec)}</span>
+          </div>
         </>
-      ) : <div className="mt-4 text-2xl text-slate-500">暂无数据</div>}
+      ) : <div className="py-4 text-faint">暂无数据</div>}
     </article>
   );
 }
 
+/** 海报里用的紧凑版五排奖项卡。 */
 export function AwardCards({ awards, champions }: {
   awards: FiveStackAwards;
   champions: Record<number, ChampionInfo>;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid grid-cols-2 gap-2">
       {(['mvp', 'lvp'] as const).map((key) => {
         const award = awards[key];
         if (!award) return null;
         const best = key === 'mvp';
         const game = award.highlightMatch;
         return (
-          <article key={key} className="panel min-w-0 space-y-2 p-4 text-sm">
+          <article key={key} className={`min-w-0 space-y-2 rounded border-l-4 p-3 text-xs ${best ? 'border-win bg-win-bg' : 'border-loss bg-loss-bg'}`}>
             <div className="flex items-center justify-between">
-              <h3 className={best ? 'text-teal-200' : 'text-rose-200'}>{best ? '最强大腿' : '最坑队友'}</h3>
-              <span>同场 {award.games} 局</span>
+              <h3 className={`text-sm font-bold ${best ? 'text-win-ink' : 'text-loss-ink'}`}>{best ? '最强大腿' : '最坑队友'}</h3>
+              <span className="text-sub">同场 {award.games} 局</span>
             </div>
-            <div className="text-base break-all text-[#e2c78b]">{award.riotId}</div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>累计总伤害<div className="text-[#e2c78b]">{formatInteger(award.totalDamageToChampions)}</div></div>
-              <div>累计总承伤<div className="text-[#e2c78b]">{formatInteger(award.totalDamageTaken)}</div></div>
+            <div className="text-sm font-bold break-all text-ink">{award.riotId}</div>
+            <div className="grid grid-cols-2 gap-2 text-sub">
+              <div>累计总伤害<div className="text-ink">{formatInteger(award.totalDamageToChampions)}</div></div>
+              <div>累计总承伤<div className="text-ink">{formatInteger(award.totalDamageTaken)}</div></div>
             </div>
-            <div className="border-t border-[#254058] pt-3 text-cyan-200">
+            <div className="border-t border-black/20 pt-2 text-sub">
               {best ? '最强一局（单场伤害最高）' : '最坑一局（单场伤害最低）'}
             </div>
             {game ? <>
               <div className="flex items-center justify-between gap-2">
                 <ChampionBadge championId={game.championId} champions={champions} compact />
-                <span className={game.win ? 'rounded bg-teal-900/50 px-2 text-teal-200' : 'rounded bg-rose-950/50 px-2 text-rose-200'}>{game.win ? '胜' : '负'}</span>
+                <span className={`tag ${game.win ? 'blue' : 'red'}`}>{game.win ? '胜' : '负'}</span>
               </div>
-              <div>{formatBeijingDate(game.startTimeMs)} · {formatDuration(game.durationSec)} · {game.kills}/{game.deaths}/{game.assists}</div>
-              <div>伤害 {formatInteger(game.damageToChampions!)} · 承伤 {game.damageTaken === null ? '—' : formatInteger(game.damageTaken)}</div>
-            </> : <p className="muted">缺少单场伤害数据</p>}
+              <div className="text-sub">{formatBeijingDate(game.startTimeMs)}　{formatDuration(game.durationSec)}　{game.kills}/{game.deaths}/{game.assists}</div>
+              <div>伤害 {formatInteger(game.damageToChampions!)}　承伤 {game.damageTaken === null ? '—' : formatInteger(game.damageTaken)}</div>
+            </> : <p className="text-sub">缺少单场伤害数据</p>}
           </article>
         );
       })}
@@ -88,74 +114,93 @@ export function AwardCards({ awards, champions }: {
   );
 }
 
-export function SummaryDashboard({ fiveStackOnly, awards, summary, year, checkpoint, champions }: SummaryDashboardProps) {
+/** 左栏英雄榜：OP.GG 英雄战绩列表的写法。 */
+export function ChampionRanking({ summary, champions }: {
+  summary: YearlySummary;
+  champions: Record<number, ChampionInfo>;
+}) {
   const [ranking, setRanking] = useState<'count' | 'damage'>('count');
   const top = ranking === 'count' ? summary.topChampionsByCount : summary.topChampionsByAvgDamage;
+  return (
+    <section className="panel" aria-labelledby="champion-ranking">
+      <div className="box-head">
+        <h2 id="champion-ranking">英雄 Top 5</h2>
+        <div className="seg" role="group" aria-label="排行口径">
+          <button aria-pressed={ranking === 'count'} onClick={() => setRanking('count')}>场次</button>
+          <button aria-pressed={ranking === 'damage'} onClick={() => setRanking('damage')}>场均输出</button>
+        </div>
+      </div>
+      <ol>
+        {top.map((hero) => (
+          <li key={hero.championId} className="champ-row">
+            <ChampionBadge championId={hero.championId} champions={champions} compact iconOnly />
+            <div className="min-w-0">
+              <div className="truncate font-bold">{champions[hero.championId]?.name ?? `英雄 ${hero.championId}`}</div>
+              <div className="text-xs text-sub">场均伤害 {formatInteger(hero.avgDamageToChampions)}　承伤 {formatInteger(hero.avgDamageTaken)}</div>
+            </div>
+            <div>
+              <div className={winRateClass(hero.winRate)}>{formatPercent(hero.winRate)}</div>
+              <div className="text-xs text-sub">{hero.count} 场</div>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {top.length === 0 && <p className="box-body text-sub">暂无可统计英雄。</p>}
+    </section>
+  );
+}
+
+export function SummaryDashboard({ fiveStackOnly, awards, summary, year, checkpoint, champions }: SummaryDashboardProps) {
+  const range = `${summary.earliestMatchMs ? formatBeijingDate(summary.earliestMatchMs) : '—'} 至 ${summary.latestMatchMs ? formatBeijingDate(summary.latestMatchMs) : '—'}`;
+  const played = summary.wins + summary.losses;
 
   return (
-    <section className="space-y-4">
-      <div className="panel flex flex-wrap items-center gap-x-5 gap-y-2 p-3 text-sm">
-        {fiveStackOnly && <span className="rounded-full bg-teal-900/50 px-3 py-1 text-teal-200">好友五排视角</span>}
-        <span>覆盖范围 {summary.earliestMatchMs ? formatBeijingDate(summary.earliestMatchMs) : '—'} ~ {summary.latestMatchMs ? formatBeijingDate(summary.latestMatchMs) : '—'}</span>
-        <span>已同步 {summary.totalMatchesInYear} 场</span>
-        <span>有效 {summary.validMatchesCount} 场</span>
-        <span>已排除 {summary.excludedMatchesCount} 场</span>
+    <>
+      <section className="panel" aria-labelledby="year-summary">
+        <div className="box-head">
+          <h2 id="year-summary">{year} 年度概览</h2>
+          {fiveStackOnly && <span className="tag gold">好友五排视角</span>}
+          <span className="text-xs text-sub">{range}</span>
+        </div>
         {checkpoint?.reachedHistoryLimit && !checkpoint.reachedYearStart && (
-          <span className="rounded bg-amber-950/60 px-2 py-1 text-amber-200">已触及历史深度上限，后续同步可继续累积</span>
+          <p className="notice mx-3 mt-3 text-xs">已触及历史深度上限，后续同步可继续累积。</p>
         )}
-      </div>
+        <div className="summary-grid">
+          <div className="ring">
+            <span>{played} 场 <span className="text-win-ink">{summary.wins} 胜</span> <span className="text-loss-ink">{summary.losses} 负</span></span>
+            <WinRateRing wins={summary.wins} losses={summary.losses} />
+          </div>
+          <div>
+            <div className="stat-label">场均对英雄伤害</div>
+            <div className="stat-value">{formatInteger(summary.avgDamageToChampions)}</div>
+            <div className="stat-foot">累计 {formatWan(summary.totalDamageToChampions)}</div>
+          </div>
+          <div>
+            <div className="stat-label">场均承受伤害</div>
+            <div className="stat-value">{formatInteger(summary.avgDamageTaken)}</div>
+            <div className="stat-foot">累计 {formatWan(summary.totalDamageTaken)}</div>
+          </div>
+          <dl className="count-list">
+            <dt>已同步</dt><dd>{summary.totalMatchesInYear} 场</dd>
+            <dt>计入统计</dt><dd>{summary.validMatchesCount} 场</dd>
+            <dt>已排除</dt><dd>{summary.excludedMatchesCount} 场</dd>
+            <dt>缺失详情</dt><dd>{summary.missingDetailCount} 场</dd>
+          </dl>
+        </div>
+      </section>
 
       {fiveStackOnly && !summary.validMatchesCount && (
-        <p className="panel p-5 text-sm">暂无有效五排。请添加至少 4 位同队好友，并勾选对局。</p>
+        <p className="panel box-body text-sub">暂无有效五排。请添加至少 4 位同队好友，并勾选对局。</p>
       )}
       {fiveStackOnly && awards && (awards.mvp || awards.lvp) && <TeammateAwards awards={awards} champions={champions} />}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {[
-          ['场均对英雄总伤害', summary.avgDamageToChampions],
-          ['场均承受总伤害', summary.avgDamageTaken],
-        ].map(([label, value]) => (
-          <article key={String(label)} className="panel bg-gradient-to-br from-[#10243b] to-[#08111e] p-6">
-            <div className="muted">{label}</div>
-            <div className="mt-2 text-4xl font-semibold text-[#e2c78b]">{formatInteger(Number(value))}</div>
-            <div className="mt-1 text-sm text-cyan-300">{formatWan(Number(value))}</div>
-          </article>
-        ))}
-      </div>
-
-      <div className="panel flex flex-wrap gap-x-6 gap-y-2 p-4 text-sm">
-        <span>有效场次 {summary.validMatchesCount}（已排除 {summary.excludedMatchesCount} 场）</span>
-        <span>胜率 {formatPercent(summary.winRate)}（{summary.wins} 胜 / {summary.losses} 负）</span>
-        <span>累计对英雄伤害 {formatWan(summary.totalDamageToChampions)}</span>
-        <span>累计承伤 {formatWan(summary.totalDamageTaken)}</span>
-      </div>
-
-      <div className="flex flex-wrap gap-4">
-        <PeakCard match={summary.peakDamageMatch} label="单场最高对英雄伤害" damageKey="damageToChampions" champions={champions} />
-        <PeakCard match={summary.peakTakenMatch} label="单场最高承受伤害" damageKey="damageTaken" champions={champions} />
-      </div>
-
-      <section className="panel p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg text-[#e2c78b]">Top 5 英雄榜</h2>
-          <div className="flex gap-2">
-            <button className={ranking === 'count' ? 'primary' : 'secondary'} onClick={() => setRanking('count')}>最常用 Top 5</button>
-            <button className={ranking === 'damage' ? 'primary' : 'secondary'} onClick={() => setRanking('damage')}>场均输出最高 Top 5</button>
-          </div>
+      <section className="panel" aria-labelledby="peak-records">
+        <div className="box-head"><h2 id="peak-records">单场纪录</h2></div>
+        <div className="peak-grid">
+          <Peak match={summary.peakDamageMatch} label="最高对英雄伤害" damageKey="damageToChampions" champions={champions} />
+          <Peak match={summary.peakTakenMatch} label="最高承受伤害" damageKey="damageTaken" champions={champions} />
         </div>
-        <div className="grid gap-3 md:grid-cols-2">
-          {top.map((hero) => (
-            <article key={hero.championId} className="rounded-lg border border-[#23384c] p-3">
-              <ChampionBadge championId={hero.championId} champions={champions} />
-              <div className="mt-2 text-sm">{hero.count} 场 · 胜率 {formatPercent(hero.winRate)}</div>
-              <div className="muted mt-1 text-sm">场均伤害 {formatInteger(hero.avgDamageToChampions)}（{formatWan(hero.avgDamageToChampions)}）</div>
-              <div className="muted text-sm">场均承伤 {formatInteger(hero.avgDamageTaken)}（{formatWan(hero.avgDamageTaken)}）</div>
-            </article>
-          ))}
-          {top.length === 0 && <p className="muted">暂无可统计英雄。</p>}
-        </div>
-        <p className="muted mt-3 text-sm">统计年份 {year} · 缺失详情 {summary.missingDetailCount} 场</p>
       </section>
-    </section>
+    </>
   );
 }

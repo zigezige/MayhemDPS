@@ -96,9 +96,9 @@ export function DesktopPanel() {
   return (
     <section className="panel mb-5 space-y-4 p-5 text-sm">
       <div className="flex flex-wrap items-center gap-3">
-        <strong className="text-lg text-[#e2c78b]">英雄联盟客户端</strong>
+        <strong className="text-sm font-bold">英雄联盟客户端</strong>
         {status?.connected ? (
-          <span className="text-teal-200">
+          <span className="text-win-ink">
             {status.serverName} · {status.riotId}
           </span>
         ) : (
@@ -145,7 +145,7 @@ export function DesktopPanel() {
       </div>
       <fieldset
         disabled={!preferences || saving}
-        className="flex flex-wrap gap-x-6 gap-y-2 border-y border-[#294056] py-3"
+        className="flex flex-wrap gap-x-6 gap-y-2 border-y border-page py-3"
       >
         <label>
           <input
@@ -196,7 +196,7 @@ export function DesktopPanel() {
       )}
       {event && (
         <div aria-live="polite" className="space-y-3">
-          <p className="text-teal-200">
+          <p className="text-win-ink">
             {event.background && '后台同步 · '}
             {original && original.year + ' 年 · '}
             {event.message}
@@ -218,10 +218,10 @@ export function DesktopPanel() {
           )}
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {event.members.map((p) => (
-              <article key={p.memberId} className="space-y-2 rounded-lg border border-[#294056] p-3">
+              <article key={p.memberId} className="space-y-2 rounded-lg border border-page p-3">
                 <div className="flex justify-between gap-2">
                   <strong>{p.riotId}</strong>
-                  <span className={p.status === 'failed' ? 'text-rose-300' : 'text-teal-200'}>
+                  <span className={p.status === 'failed' ? 'text-rose-300' : 'text-win-ink'}>
                     {states[p.status]}
                   </span>
                 </div>
@@ -241,7 +241,7 @@ export function DesktopPanel() {
           </div>
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-3 border-t border-[#294056] pt-4">
+      <div className="flex flex-wrap items-center gap-3 border-t border-page pt-4">
         <span>
           {update.isFetching
             ? '正在检查更新…'

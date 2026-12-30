@@ -1,106 +1,817 @@
 @import "tailwindcss";
 
-:root {
-  font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
-  color: #dce8f3;
-  background: #060b16;
-  font-variant-numeric: tabular-nums;
+/*
+ * OP.GG 风格设计令牌（暗色）。
+ * 炭灰底 + 方盒，胜蓝负红贯穿全站，金色只用于“好友 / 最佳”这类高亮。
+ */
+@theme {
+  --font-sans: Roboto, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --color-page: #1c1c1f;
+  --color-box: #31313c;
+  --color-well: #282830;
+  --color-raise: #3c3c4a;
+  --color-line: #424254;
+  --color-ink: #f2f2f2;
+  --color-sub: #9e9eb1;
+  --color-faint: #7b7a8e;
+  --color-brand: #5383e8;
+  --color-win: #5383e8;
+  --color-win-bg: #28344e;
+  --color-win-deep: #2f436e;
+  --color-win-ink: #7ea4f4;
+  --color-loss: #e84057;
+  --color-loss-bg: #59343b;
+  --color-loss-deep: #703c47;
+  --color-loss-ink: #ff8d9d;
+  --color-mvp: #e8a33f;
+  --color-warn: #ff9b3d;
+  --color-warn-bg: #3d3021;
+  --color-teal: #00bba3;
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  html {
+    background: var(--color-page);
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-size: 13px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button,
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  input:not([type='checkbox'], [type='radio']),
+  select,
+  textarea {
+    min-height: 32px;
+    padding: 5px 10px;
+    border: 1px solid var(--color-line);
+    border-radius: 4px;
+    background: var(--color-well);
+    color: var(--color-ink);
+  }
+
+  :is(input, select, textarea):hover:enabled {
+    border-color: #5a5a70;
+  }
+
+  ::placeholder {
+    color: var(--color-faint);
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 14px;
+    height: 14px;
+    vertical-align: -2px;
+    accent-color: var(--color-brand);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--color-page);
+    text-align: left;
+  }
+
+  th {
+    background: var(--color-well);
+    color: var(--color-sub);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  progress {
+    accent-color: var(--color-brand);
+  }
+
+  code {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: var(--color-well);
+    font-size: 12px;
+  }
+
+  details > summary {
+    list-style: none;
+  }
+
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details > summary::before {
+    content: '▸';
+    display: inline-block;
+    width: 1.1em;
+    color: var(--color-faint);
+    transition: transform 0.15s;
+  }
+
+  details[open] > summary::before {
+    transform: rotate(90deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
-body {
-  margin: 0;
-  color: #dce8f3;
-  background: radial-gradient(ellipse at 20% 0%, #10233a 0, transparent 42%), #060b16;
-}
+@layer components {
+  /* 盒子：OP.GG 的基本容器，4px 圆角，无阴影，靠底色区分层级。 */
+  .panel {
+    border-radius: 4px;
+    background: var(--color-box);
+  }
 
-button,
-input,
-select {
-  font: inherit;
-}
+  .box-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--color-page);
+  }
 
-button,
-select {
-  cursor: pointer;
-}
+  .box-head h2 {
+    margin-right: auto;
+    color: var(--color-ink);
+    font-size: 14px;
+    font-weight: 700;
+  }
 
-.panel {
-  border: 1px solid rgb(200 170 110 / 34%);
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgb(13 27 47 / 94%), rgb(7 15 29 / 97%));
-}
+  .box-body {
+    padding: 12px;
+  }
 
-.muted {
-  color: #8da0b5;
-}
+  .muted {
+    color: var(--color-sub);
+  }
 
-button.primary {
-  border: 0;
-  border-radius: 8px;
-  padding: 10px 16px;
-  background: linear-gradient(110deg, #0ac8b9, #1388c0);
-  color: #03121b;
-  font-weight: 700;
-}
+  button.primary,
+  button.secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
 
-button.secondary {
-  border: 1px solid #27415a;
-  border-radius: 8px;
-  padding: 9px 13px;
-  background: #101d30;
-  color: #dce8f3;
-}
+  button.primary {
+    border: 1px solid var(--color-brand);
+    background: var(--color-brand);
+    color: #fff;
+    font-weight: 700;
+  }
 
-.page-button {
-  display: grid;
-  place-items: center;
-  min-width: 2rem;
-  height: 2rem;
-  padding: 0 0.25rem;
-  border: 1px solid #27415a;
-  border-radius: 6px;
-  background: #101d30;
-}
+  button.primary:enabled:hover {
+    border-color: #4171d6;
+    background: #4171d6;
+  }
 
-.page-button:enabled:hover,
-.page-button[aria-current] {
-  border-color: #0ac8b9;
-  background: #0a353e;
-  color: #5eead4;
-}
+  button.secondary {
+    border: 1px solid var(--color-line);
+    background: var(--color-well);
+    color: var(--color-ink);
+  }
 
-.page-button:disabled {
-  cursor: default;
-  opacity: 0.4;
-}
+  button.secondary:enabled:hover {
+    background: var(--color-raise);
+  }
 
-input,
-select {
-  border: 1px solid #294056;
-  border-radius: 8px;
-  padding: 10px;
-  background: #081322;
-  color: #dce8f3;
-}
+  button.primary:disabled,
+  button.secondary:disabled {
+    opacity: 0.45;
+  }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
+  /* 分段切换：比赛筛选、同步方式、榜单口径。 */
+  .seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 4px;
+    background: var(--color-well);
+  }
 
-th,
-td {
-  border-bottom: 1px solid #18283b;
-  padding: 12px;
-  text-align: left;
-}
+  .seg > button {
+    min-height: 28px;
+    padding: 0 12px;
+    border-radius: 3px;
+    color: var(--color-sub);
+    white-space: nowrap;
+  }
 
-th {
-  color: #8da0b5;
-  font-size: 13px;
-  font-weight: 500;
+  .seg > button:hover {
+    color: var(--color-ink);
+  }
+
+  .seg > button[aria-pressed='true'] {
+    background: var(--color-raise);
+    color: var(--color-ink);
+    font-weight: 700;
+  }
+
+  .page-button {
+    display: grid;
+    place-items: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--color-well);
+    color: var(--color-sub);
+    font-size: 12px;
+  }
+
+  .page-button:enabled:hover {
+    background: var(--color-raise);
+    color: var(--color-ink);
+  }
+
+  .page-button[aria-current] {
+    background: var(--color-brand);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .page-button:disabled {
+    opacity: 0.35;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 3px;
+    background: var(--color-well);
+    color: var(--color-sub);
+    font-size: 11px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .tag.blue {
+    background: var(--color-win-deep);
+    color: #c9d8f8;
+  }
+
+  .tag.red {
+    background: var(--color-loss-deep);
+    color: #ffc2cb;
+  }
+
+  .tag.gold {
+    background: #4a3a1d;
+    color: #f3c26b;
+  }
+
+  .tag.warn {
+    background: var(--color-warn-bg);
+    color: var(--color-warn);
+  }
+
+  .notice {
+    padding: 8px 12px;
+    border-radius: 4px;
+    background: var(--color-warn-bg);
+    color: var(--color-warn);
+    overflow-wrap: anywhere;
+  }
+
+  .notice.bad {
+    background: var(--color-loss-bg);
+    color: #ffc2cb;
+  }
+
+  /* KDA 分档配色，沿用 OP.GG 的 3 / 4 / 5 分界。 */
+  .kda-0 {
+    color: var(--color-sub);
+  }
+
+  .kda-3 {
+    color: #00bba3;
+  }
+
+  .kda-4 {
+    color: #0093ff;
+  }
+
+  .kda-5 {
+    color: #ff8200;
+  }
+
+  /* 胜率 ≥ 60% 标红，OP.GG 的高胜率提示。 */
+  .wr-hot {
+    color: var(--color-loss);
+    font-weight: 700;
+  }
+
+  /* ---------- 页面骨架 ---------- */
+  .op-shell {
+    width: 100%;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 16px 48px;
+  }
+
+  .op-layout {
+    display: grid;
+    grid-template-columns: 332px minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+  }
+
+  .op-side,
+  .op-main {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  @media (max-width: 1023px) {
+    .op-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* ---------- 档案头部 ---------- */
+  .profile-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px 20px;
+    padding: 24px 0 16px;
+  }
+
+  .profile-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--color-box);
+    color: var(--color-sub);
+    font-size: 36px;
+    font-weight: 700;
+  }
+
+  .profile-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.12);
+  }
+
+  .profile-info {
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+
+  .profile-name {
+    color: var(--color-ink);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .profile-name span {
+    margin-left: 6px;
+    color: var(--color-faint);
+    font-weight: 400;
+  }
+
+  .profile-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: 6px;
+    color: var(--color-sub);
+  }
+
+  .profile-actions,
+  .profile-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .profile-actions {
+    margin-top: 12px;
+  }
+
+  .profile-switch select {
+    max-width: 260px;
+  }
+
+  /* ---------- 年度概览 ---------- */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: auto repeat(2, minmax(0, 1fr)) minmax(150px, 0.9fr);
+    align-items: center;
+    gap: 16px 28px;
+    padding: 16px 20px;
+  }
+
+  @media (max-width: 760px) {
+    .summary-grid {
+      grid-template-columns: auto minmax(0, 1fr);
+      padding: 14px;
+    }
+  }
+
+  .ring {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--color-sub);
+  }
+
+  .ring-chart {
+    position: relative;
+    width: 88px;
+    height: 88px;
+  }
+
+  .ring-chart svg {
+    transform: rotate(-90deg);
+  }
+
+  .ring-chart strong {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--color-ink);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .stat-label {
+    color: var(--color-sub);
+    font-size: 12px;
+  }
+
+  .stat-value {
+    margin-top: 2px;
+    color: var(--color-ink);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .stat-foot {
+    margin-top: 2px;
+    color: var(--color-faint);
+    font-size: 12px;
+  }
+
+  .count-list {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    gap: 3px 16px;
+    font-size: 12px;
+    color: var(--color-sub);
+  }
+
+  .count-list dd {
+    color: var(--color-ink);
+    text-align: right;
+  }
+
+  @media (max-width: 760px) {
+    .count-list {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .peak-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .peak {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 16px;
+  }
+
+  .peak + .peak {
+    border-left: 1px solid var(--color-page);
+  }
+
+  @media (max-width: 640px) {
+    .peak-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .peak + .peak {
+      border-top: 1px solid var(--color-page);
+      border-left: 0;
+    }
+  }
+
+  /* ---------- 英雄榜 ---------- */
+  .champ-row {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 10px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--color-page);
+  }
+
+  .champ-row:first-child {
+    border-top: 0;
+  }
+
+  .champ-row > div:last-child {
+    text-align: right;
+  }
+
+  /* ---------- 战绩条 ---------- */
+  .match-list {
+    display: grid;
+    gap: 4px;
+    padding: 8px;
+  }
+
+  .match {
+    display: grid;
+    grid-template-areas: 'result champ kda dmg mates pick';
+    grid-template-columns: 92px 150px 104px minmax(140px, 1fr) 140px 52px;
+    align-items: center;
+    gap: 0 12px;
+    min-height: 96px;
+    padding: 8px 10px 8px 0;
+    border-left: 6px solid var(--color-line);
+    border-radius: 4px;
+    background: var(--color-well);
+  }
+
+  .match.win {
+    border-left-color: var(--color-win);
+    background: var(--color-win-bg);
+  }
+
+  .match.loss {
+    border-left-color: var(--color-loss);
+    background: var(--color-loss-bg);
+  }
+
+  .match.excluded {
+    opacity: 0.45;
+  }
+
+  .match-result {
+    grid-area: result;
+    display: grid;
+    gap: 2px;
+    padding-left: 12px;
+    color: var(--color-sub);
+    font-size: 12px;
+  }
+
+  .match-result strong {
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .match.win .match-result strong {
+    color: var(--color-win-ink);
+  }
+
+  .match.loss .match-result strong {
+    color: var(--color-loss-ink);
+  }
+
+  .match-result hr {
+    width: 48px;
+    margin: 3px 0;
+    border: 0;
+    border-top: 1px solid rgb(255 255 255 / 12%);
+  }
+
+  .match-champ {
+    grid-area: champ;
+    min-width: 0;
+  }
+
+  .match-kda {
+    grid-area: kda;
+    text-align: center;
+  }
+
+  .match-kda .score {
+    color: var(--color-ink);
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .match-kda .score i {
+    padding: 0 3px;
+    color: var(--color-faint);
+    font-style: normal;
+    font-weight: 400;
+  }
+
+  .match-kda .score em {
+    color: var(--color-loss-ink);
+    font-style: normal;
+  }
+
+  .match-kda .ratio {
+    font-size: 12px;
+  }
+
+  .match-dmg {
+    grid-area: dmg;
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12px;
+  }
+
+  .match-dmg > div {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .match-dmg span:first-child {
+    color: var(--color-sub);
+  }
+
+  .match-dmg b {
+    min-width: 52px;
+    color: var(--color-ink);
+    font-weight: 400;
+    text-align: right;
+  }
+
+  .bar {
+    height: 6px;
+    overflow: hidden;
+    background: rgb(0 0 0 / 28%);
+  }
+
+  .bar > i {
+    display: block;
+    height: 100%;
+    background: var(--color-loss);
+  }
+
+  .bar.taken > i {
+    background: #9e9eb1;
+  }
+
+  .match-mates {
+    grid-area: mates;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--color-sub);
+  }
+
+  .match-mates ul {
+    display: grid;
+    gap: 1px;
+    margin-top: 2px;
+  }
+
+  .match-mates li {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .match-mates li.friend {
+    color: var(--color-ink);
+  }
+
+  .match-mates li.friend::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: var(--color-mvp);
+    vertical-align: 1px;
+  }
+
+  .match-pick {
+    grid-area: pick;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    color: var(--color-sub);
+    font-size: 11px;
+  }
+
+  .match-pick label {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    cursor: pointer;
+  }
+
+  @media (max-width: 760px) {
+    .match {
+      grid-template-areas:
+        'result pick'
+        'champ kda'
+        'dmg dmg'
+        'mates mates';
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px 12px;
+      padding: 10px 12px 12px 0;
+    }
+
+    .match > :is(.match-champ, .match-kda, .match-dmg, .match-mates) {
+      margin-left: 12px;
+    }
+
+    .match-pick {
+      grid-auto-flow: column;
+    }
+
+    .match-pick label {
+      grid-auto-flow: column;
+      gap: 4px;
+    }
+
+    .match-result {
+      grid-auto-flow: column;
+      justify-content: start;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .match-result hr {
+      display: none;
+    }
+
+    .match-kda {
+      text-align: right;
+    }
+
+    .match-mates ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 12px;
+    }
+  }
 }

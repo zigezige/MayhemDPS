@@ -1,105 +1,108 @@
+/* ---------- 顶栏 ---------- */
 .workspace-bar {
-  border-bottom: 1px solid #20354a;
-  background: #071324;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--color-page);
+  background: var(--color-box);
 }
-.brand,
-.mode-switch,
-.mode-switch button,
-.identity,
-.identity button,
-.tools,
-.team-tabs,
-.cover-row,
-.score-line,
-.game header,
-.hit > button,
-.row-actions {
+.workspace-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 0 24px;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 16px;
 }
 .brand {
-  color: #e2c78b;
-  font-size: 21px;
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  min-height: 52px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: var(--color-brand);
+  color: #fff;
 }
 .mode-switch {
-  gap: 2px;
-  background: #060b16;
-  border: 1px solid #27415a;
-  border-radius: 10px;
-  padding: 3px;
+  display: flex;
+  align-self: stretch;
 }
-.mode-switch button,
-.identity button {
-  padding: 8px 12px;
+.mode-switch button {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
+  min-height: 52px;
+  padding: 0 14px;
+  color: var(--color-sub);
   font-size: 14px;
-  color: #a3b6c9;
+  box-shadow: inset 0 -3px 0 transparent;
+}
+.mode-switch button:hover {
+  color: var(--color-ink);
 }
 .mode-switch button[aria-pressed='true'] {
-  background: #17334a;
-  border-radius: 6px;
-  color: #77e8dc;
+  color: var(--color-ink);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--color-brand);
 }
 .identity {
-  margin-left: auto;
-  font-size: 14px;
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-left: auto;
+  color: var(--color-sub);
   overflow-wrap: anywhere;
 }
 .identity strong {
-  color: #e2c78b;
+  color: var(--color-ink);
 }
-.workspace-bar button:hover,
-.cloud button:hover {
-  color: #7beddf;
+.identity button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  color: var(--color-sub);
 }
-.cloud button.primary:hover {
-  color: #03121b;
-  filter: brightness(1.1);
+.identity button:hover {
+  background: var(--color-raise);
+  color: var(--color-ink);
 }
-.cloud button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-.cloud :is(input, select) {
-  max-width: 100%;
-  accent-color: #0ac8b9;
-}
-.cloud :is(input, select, button):focus-visible,
-.workspace-bar button:focus-visible {
-  outline: 2px solid #0ac8b9;
-  outline-offset: 2px;
-}
+
+/* ---------- 登录 ---------- */
 .cloud-login {
-  max-width: 450px;
-  margin: clamp(36px, 12vh, 144px) auto 0;
-  padding: clamp(22px, 5vw, 38px);
   display: grid;
-  gap: 20px;
-}
-.cloud-login p {
-  line-height: 1.8;
-  font-size: 15px;
-}
-.cloud-login h1,
-.cloud h2,
-.tools h1 {
-  font-weight: 600;
-  color: #e2c78b;
-  font-size: 21px;
+  gap: 16px;
+  max-width: 420px;
+  margin: clamp(32px, 10vh, 120px) auto 0;
+  padding: clamp(20px, 5vw, 32px);
 }
 .cloud-login h1 {
-  font-size: 25px;
-  margin-bottom: -10px;
+  color: var(--color-ink);
+  font-size: 20px;
+  font-weight: 700;
+}
+.cloud-login p {
+  line-height: 1.7;
 }
 .cloud-login label,
 .invitation label {
   display: grid;
-  gap: 8px;
-  font-size: 14px;
+  gap: 6px;
   min-width: 0;
+  color: var(--color-sub);
 }
 .cloud-login input,
 .invitation input {
@@ -107,174 +110,287 @@
   min-width: 0;
   font-size: 16px;
 }
-.cloud-link,
-.row-actions {
-  color: #65e0d3;
+.cloud-login button.primary {
+  min-height: 40px;
+  font-size: 14px;
 }
+.cloud-link {
+  color: var(--color-brand);
+}
+.cloud-link:enabled:hover {
+  text-decoration: underline;
+}
+.cloud :is(input, select) {
+  max-width: 100%;
+}
+
+/* ---------- 车队导航与工具条 ---------- */
 .team-tabs {
+  display: flex;
+  margin-top: 16px;
+  padding: 0 4px;
   overflow-x: auto;
-  gap: 26px;
-  border-bottom: 1px solid #294056;
+  border-radius: 4px;
+  background: var(--color-box);
   scrollbar-width: thin;
 }
 .team-tabs button {
+  min-height: 44px;
+  padding: 0 16px;
+  color: var(--color-sub);
+  font-size: 14px;
   white-space: nowrap;
-  padding: 18px 1px 14px;
-  border-bottom: 2px solid transparent;
-  color: #a4b7cc;
+  box-shadow: inset 0 -2px 0 transparent;
+}
+.team-tabs button:hover {
+  color: var(--color-ink);
 }
 .team-tabs button[aria-current] {
-  color: #e2c78b;
-  border-color: #0ac8b9;
-}
-.cloud h2 {
-  font-size: 18px;
-  margin: 24px 0 12px;
-}
-.tools,
-.cover-row,
-.score-line,
-.game header,
-.hit > button,
-.row-actions {
-  flex-wrap: wrap;
+  color: var(--color-win-ink);
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--color-brand);
 }
 .tools {
-  margin: 18px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
 }
-.cover-row,
-.game,
-.hit {
+.tools h1 {
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+.cloud h2 {
+  margin: 20px 0 8px;
+  color: var(--color-ink);
   font-size: 14px;
-  padding: 14px 18px;
-  margin-bottom: 16px;
+  font-weight: 700;
+}
+.cover-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  color: var(--color-sub);
+  font-size: 12px;
 }
 .coverage {
-  padding: 4px 9px;
-  background: #1b3048;
-  color: #bfdbfe;
-  border-radius: 5px;
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: var(--color-well);
+  color: var(--color-sub);
+  font-size: 11px;
   white-space: nowrap;
 }
 .coverage.complete {
-  color: #79ecda;
-  background: #0a353e;
+  background: var(--color-win-deep);
+  color: #c9d8f8;
 }
-.coverage.failed,
+.coverage.failed {
+  background: var(--color-loss-deep);
+  color: #ffc2cb;
+}
 .coverage.incomplete_limit {
-  color: #fcd593;
-  background: #372b21;
+  background: var(--color-warn-bg);
+  color: var(--color-warn);
 }
 .problem {
-  padding: 12px 16px;
-  background: #371f2c;
-  color: #fecdd3;
-  border-radius: 8px;
-  margin: 12px 0;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: var(--color-loss-bg);
+  color: #ffc2cb;
   overflow-wrap: anywhere;
 }
+
+/* ---------- 表格 ---------- */
 .grid-wrap {
-  overflow: auto;
   max-height: 65vh;
+  overflow: auto;
 }
 .grid-wrap table {
-  font-size: 14px;
   white-space: nowrap;
 }
 .grid-wrap th {
   position: sticky;
   top: 0;
-  background: #0c1a2c;
   z-index: 1;
 }
 .grid-wrap :is(th, td):not(:first-child) {
   text-align: right;
 }
-.grid-wrap tr:hover {
-  background: #10263c;
+.grid-wrap tbody tr:hover {
+  background: var(--color-raise);
 }
+.grid-wrap tbody tr:last-child td {
+  border-bottom: 0;
+}
+.grid-wrap.ranking :is(th, td):nth-child(2) {
+  text-align: left;
+}
+.grid-wrap.ranking td:first-child {
+  width: 56px;
+  color: var(--color-faint);
+  font-weight: 700;
+  text-align: center;
+}
+.grid-wrap.ranking tr:nth-child(-n + 3) td:first-child {
+  color: var(--color-mvp);
+}
+
+/* ---------- 共同对局 ---------- */
 .squad-options {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
 }
 .squad-options button {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  flex-wrap: wrap;
-  padding: 16px;
-  border: 1px solid #27415a;
-  border-radius: 10px;
-  background: #091524;
-  color: #92a8bd;
+  gap: 2px 8px;
+  padding: 12px 14px;
+  border-left: 4px solid transparent;
+  border-radius: 4px;
+  background: var(--color-box);
+  color: var(--color-sub);
+  text-align: left;
+}
+.squad-options button strong {
+  grid-row: span 2;
+  color: var(--color-ink);
+  font-size: 18px;
+}
+.squad-options button span {
+  text-align: right;
+}
+.squad-options button:hover {
+  background: var(--color-raise);
 }
 .squad-options button[aria-pressed='true'] {
-  border-color: #158d89;
-  color: #e0eaf4;
-  background: #0c2535;
-}
-.squad-options strong {
-  color: #e2c78b;
+  border-left-color: var(--color-brand);
+  background: var(--color-win-bg);
+  color: #c9d8f8;
 }
 .score-line {
-  gap: 24px;
-  margin: 20px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 40px;
+  margin: 8px 0;
+  padding: 14px 20px;
+  border-radius: 4px;
+  background: var(--color-box);
+}
+.score-line div {
+  display: grid;
+  color: var(--color-sub);
+  font-size: 12px;
 }
 .score-line b {
-  color: #5eead4;
-  font-size: 24px;
-  font-weight: 500;
+  color: var(--color-ink);
+  font-size: 22px;
+  font-weight: 700;
 }
-.game header,
-.game p,
-.hit p {
-  color: #a6b9cd;
+
+/* ---------- 云端对局条（胜蓝负红） ---------- */
+.game {
+  margin-bottom: 4px;
+  padding: 10px 12px 10px 14px;
+  border-left: 6px solid var(--color-line);
+  border-radius: 4px;
+  background: var(--color-box);
+}
+.game.win {
+  border-left-color: var(--color-win);
+  background: var(--color-win-bg);
+}
+.game.loss {
+  border-left-color: var(--color-loss);
+  background: var(--color-loss-bg);
 }
 .game header {
-  padding-bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding-bottom: 8px;
+  color: var(--color-sub);
+  font-size: 12px;
+}
+.game header b {
+  font-size: 13px;
+}
+.game.win header b {
+  color: var(--color-win-ink);
+}
+.game.loss header b {
+  color: var(--color-loss-ink);
 }
 .player-line {
   display: grid;
-  grid-template-columns: 1.25fr 1.5fr 1.2fr 1fr 1fr;
-  gap: 10px;
+  grid-template-columns: 1.3fr 1.4fr 1fr 1fr 1fr;
   align-items: center;
-  border-top: 1px solid #20354a;
-  padding: 9px 0;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid rgb(0 0 0 / 22%);
   overflow-wrap: anywhere;
 }
 .game p {
-  padding-top: 8px;
+  padding-top: 6px;
+  color: var(--color-sub);
+  font-size: 12px;
   overflow-wrap: anywhere;
 }
 .hit {
-  margin: 12px 0;
+  margin: 8px 0;
+  padding: 10px 12px;
 }
 .hit > button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
   width: 100%;
   text-align: left;
 }
 .hit strong {
   margin-right: auto;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 .hit .game,
 .hit p {
-  margin-top: 14px;
+  margin-top: 10px;
 }
+
+/* ---------- 管理 ---------- */
 .row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
+  gap: 12px;
+  color: var(--color-brand);
 }
 .row-actions button {
-  padding: 8px 0;
+  padding: 6px 0;
+}
+.row-actions button:enabled:hover {
+  text-decoration: underline;
 }
 .invitation {
-  margin: auto;
   width: min(90vw, 540px);
+  margin: auto;
   padding: 22px;
-  color: #dce8f3;
+  color: var(--color-ink);
   overflow-wrap: anywhere;
 }
 .invitation h2 {
@@ -290,12 +406,16 @@
   flex: 1;
 }
 .invitation::backdrop {
-  background: #030912d9;
+  background: rgb(10 10 14 / 80%);
+}
+.member-form {
+  padding: 4px 0;
 }
 .member-form input:not([type='checkbox']) {
-  min-width: 140px;
   flex: 1;
+  min-width: 140px;
 }
+
 @media (max-width: 760px) {
   .member-admin .grid-wrap {
     max-height: none;
@@ -314,14 +434,14 @@
   }
   .member-admin tr {
     padding: 12px;
-    border-bottom: 1px solid #294056;
+    border-bottom: 1px solid var(--color-page);
   }
   .member-admin td,
   .member-admin .grid-wrap td:not(:first-child) {
     display: flex;
-    gap: 8px;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     padding: 6px;
     border: 0;
     text-align: left;
@@ -329,53 +449,42 @@
     overflow-wrap: anywhere;
   }
   .member-admin td:first-child {
-    color: #e2c78b;
-    font-size: 16px;
+    font-size: 15px;
   }
   .member-admin td:nth-child(4)::before {
     content: '活跃前缀';
-    color: #a3b6c9;
     flex-shrink: 0;
+    color: var(--color-sub);
   }
   .member-admin td:nth-child(5)::before {
     content: '最近活跃 / 上传';
-    color: #a3b6c9;
     flex-shrink: 0;
+    color: var(--color-sub);
   }
   .member-admin td:last-child {
-    border-top: 1px solid #294056;
     margin-top: 6px;
+    border-top: 1px solid var(--color-page);
   }
   .member-admin .row-actions {
-    width: 100%;
     justify-content: space-between;
+    width: 100%;
   }
-  .workspace-bar > div {
-    justify-content: center;
+  .workspace-inner {
+    gap: 0 12px;
+  }
+  .mode-switch button {
+    min-height: 44px;
+    padding: 0 10px;
   }
   .identity {
     width: 100%;
-    justify-content: center;
-    gap: 8px;
-  }
-  .identity button {
-    padding: 6px;
+    padding-bottom: 8px;
   }
   .squad-options {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .squad-options button {
-    padding: 12px;
-    font-size: 14px;
-  }
-  .team-tabs {
-    gap: 20px;
-    font-size: 15px;
-  }
-  .tools,
-  .score-line {
-    gap: 8px;
+  .team-tabs button {
+    padding: 0 12px;
   }
   .tools select[aria-label='选择成员'] {
     flex: 1;
@@ -386,15 +495,7 @@
     gap: 8px;
   }
   .player-line span:nth-child(3) {
-    grid-column: 1/-1;
-  }
-  .game,
-  .hit,
-  .cover-row {
-    padding: 12px;
-  }
-  .grid-wrap {
-    border-radius: 10px;
+    grid-column: 1 / -1;
   }
   .cloud .panel:not(#share-poster) {
     min-width: 0;

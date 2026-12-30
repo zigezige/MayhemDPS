@@ -8,6 +8,7 @@ import {
   type TeammateSearchResult,
 } from '@mayhemdps/shared';
 import { ChampionBadge } from '../components/ChampionBadge';
+import { winRateClass } from '../components/kda';
 import { Coverage, Grid, Load, memberName, number, percent, useTeam, years } from './common';
 
 function MatchList({ matches, target }: { matches: PlayerMatch[]; target?: string }) {
@@ -21,13 +22,13 @@ function MatchList({ matches, target }: { matches: PlayerMatch[]; target?: strin
         const focus = target ? g.participants.filter((p) => p.puuid === target) : team;
         const win = focus[0]?.win;
         return (
-          <article className="panel game" key={g.id}>
+          <article className={'game ' + (win ? 'win' : 'loss')} key={g.id}>
             <header>
-              <b className={win ? 'text-teal-300' : 'text-rose-300'}>{win ? '胜利' : '失败'}</b>
+              <b>{win ? '胜利' : '失败'}</b>
               {formatBeijingDateTime(g.startTimeMs)}
               <span>{formatDuration(g.durationSec)}</span>
               <span>{team.length} 人同队</span>
-              {g.excludedByMe && <span>个人已剔除</span>}
+              {g.excludedByMe && <span className="tag">个人已剔除</span>}
             </header>
             {focus.map((p) => (
               <div className="player-line" key={p.puuid}>
@@ -93,15 +94,15 @@ export function Joint() {
       {data && (
         <>
           <div className="score-line">
-            <span>
-              共同对局 <b>{data.games}</b> 场
-            </span>
-            <span>
-              胜场 <b>{data.wins}</b>
-            </span>
-            <span>
-              胜率 <b>{data.games ? percent(data.winRate) : '—'}</b>
-            </span>
+            <div>
+              共同对局 <b>{data.games} 场</b>
+            </div>
+            <div>
+              胜场 <b className="text-win-ink">{data.wins}</b>
+            </div>
+            <div>
+              胜率 <b className={winRateClass(data.winRate)}>{data.games ? percent(data.winRate) : '—'}</b>
+            </div>
           </div>
           {data.games ? (
             <>
@@ -205,7 +206,7 @@ export function Ranking({ open }: { open: (id: number) => void }) {
       <Load query={query} />
       {query.data && (
         <>
-          <Grid headers={['排名', '成员', '数据覆盖', '场次', '胜率', '场均伤害', '场均承伤', '综合贡献']}>
+          <Grid className="ranking" headers={['排名', '成员', '数据覆盖', '场次', '胜率', '场均伤害', '场均承伤', '综合贡献']}>
             {query.data.ranking.map((m, i) => (
               <tr key={m.memberId}>
                 <td>{i + 1}</td>
@@ -218,10 +219,10 @@ export function Ranking({ open }: { open: (id: number) => void }) {
                   <Coverage status={m.coverageStatus} />
                 </td>
                 <td>{m.games}</td>
-                <td>{m.games ? percent(m.winRate) : '—'}</td>
+                <td className={m.games ? winRateClass(m.winRate) : ''}>{m.games ? percent(m.winRate) : '—'}</td>
                 <td>{number(m.avgDamage)}</td>
                 <td>{number(m.avgDamageTaken)}</td>
-                <td className="text-[#e2c78b]">{number(m.contribution)}</td>
+                <td className="font-bold">{number(m.contribution)}</td>
               </tr>
             ))}
           </Grid>

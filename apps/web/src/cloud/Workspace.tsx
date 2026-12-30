@@ -137,13 +137,13 @@ export function Workspace({ invited, takeInvitation }: { invited: boolean; takeI
   return (
     <>
       <header className="workspace-bar">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
-          {cloud && (
-            <strong className="brand">
-              <WandSparkles size={21} />
-              MayhemDPS
-            </strong>
-          )}
+        <div className="workspace-inner">
+          <strong className="brand">
+            <span className="brand-mark" aria-hidden="true">
+              <WandSparkles size={16} />
+            </span>
+            MayhemDPS
+          </strong>
           <div className="mode-switch" aria-label="工作模式">
             <button aria-pressed={cloud} onClick={() => switchMode(true)}>
               <Cloud size={16} />
@@ -172,7 +172,7 @@ export function Workspace({ invited, takeInvitation }: { invited: boolean; takeI
         </div>
       )}
       {cloud && (
-        <main className="cloud mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+        <main className="cloud op-shell">
           {error && (
             <p className="problem" role="alert">
               {error}
@@ -194,7 +194,7 @@ export function Workspace({ invited, takeInvitation }: { invited: boolean; takeI
                 input.value = '';
               }}
             >
-              <KeyRound className="text-[#0ac8b9]" size={30} />
+              <KeyRound className="text-brand" size={28} />
               <h1>登录车队云端</h1>
               <p className="muted">使用管理员发给你的专属邀请链接或个人密钥，查看车队战绩。</p>
               {desktop && (

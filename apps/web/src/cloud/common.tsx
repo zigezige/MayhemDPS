@@ -40,9 +40,9 @@ export function Load({
     </p>
   ) : null;
 }
-export function Grid({ headers, children }: { headers: string[]; children: ReactNode }) {
+export function Grid({ headers, children, className = '' }: { headers: string[]; children: ReactNode; className?: string }) {
   return (
-    <div className="panel grid-wrap">
+    <div className={'panel grid-wrap ' + className}>
       <table>
         <thead>
           <tr>
@@ -81,7 +81,7 @@ export function Attempt({ cursor: c }: { cursor: SyncCursor }) {
     ? { success: '成功', failed: '失败', partial: '部分完成' }[c.lastAttemptStatus]
     : '未尝试';
   return (
-    <span className={c.lastAttemptStatus && c.lastAttemptStatus !== 'success' ? 'text-amber-200' : ''}>
+    <span className={c.lastAttemptStatus && c.lastAttemptStatus !== 'success' ? 'text-warn' : ''}>
       {label} {[c.lastErrorCode, c.lastErrorMessage].filter(Boolean).join(' · ')}
     </span>
   );

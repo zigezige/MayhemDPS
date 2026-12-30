@@ -12,8 +12,8 @@ import {
 } from '@mayhemdps/shared';
 import type { ChampionInfo } from '../services/champions';
 import { ChampionBadge } from './ChampionBadge';
-
-import { AwardCards } from './SummaryDashboard';
+import { AwardCards, WinRateRing } from './SummaryDashboard';
+import { winRateClass } from './kda';
 
 interface SharePosterProps {
   posterId?: string;
@@ -32,73 +32,83 @@ function Highlight({ match, title, champions, damageKey }: {
   damageKey: 'damageToChampions' | 'damageTaken';
 }) {
   return (
-    <div className="rounded-xl border border-[#c8aa6e]/50 bg-[#0a1728] p-4">
-      <div className="text-sm text-cyan-200">{title}</div>
+    <div className={`rounded border-l-[6px] p-4 ${match ? (match.win ? 'border-win bg-win-bg' : 'border-loss bg-loss-bg') : 'border-line bg-well'}`}>
+      <div className="text-xs text-sub">{title}</div>
       {match ? (
         <>
-          <div className="my-3"><ChampionBadge championId={match.championId} champions={champions} /></div>
-          <div className="text-2xl text-[#e2c78b]">{formatInteger(match[damageKey] ?? 0)}</div>
-          <div className="mt-2 text-sm text-slate-300">{match.win ? '胜利' : '失败'} · {formatBeijingDate(match.startTimeMs)} · {match.kills}/{match.deaths}/{match.assists} · {formatDuration(match.durationSec)}</div>
+          <div className="my-2"><ChampionBadge championId={match.championId} champions={champions} compact /></div>
+          <div className="text-2xl font-bold text-ink">{formatInteger(match[damageKey] ?? 0)}</div>
+          <div className="mt-1 text-xs text-sub">
+            {match.win ? '胜利' : '失败'}　{formatBeijingDate(match.startTimeMs)}　{match.kills}/{match.deaths}/{match.assists}　{formatDuration(match.durationSec)}
+          </div>
         </>
-      ) : <div className="mt-3 text-slate-400">暂无数据</div>}
+      ) : <div className="mt-2 text-faint">暂无数据</div>}
     </div>
   );
 }
 
 export function SharePoster({ posterId = 'share-poster', fiveStackOnly, awards, profile, year, summary, champions }: SharePosterProps) {
+  const tag = profile.riotId.lastIndexOf('#');
   return (
-    <article id={posterId} className="panel space-y-6 bg-[radial-gradient(ellipse_at_top,#17314a,#060b16_65%)] p-9" style={{ position: 'fixed', left: '-10000px', top: 0, width: 720 }}>
-      <header className="border-b border-[#c8aa6e]/40 pb-5">
-        <div className="text-sm tracking-[0.25em] text-cyan-300">{fiveStackOnly ? 'MAYHEM · 5-STACK YEAR IN REVIEW' : 'MAYHEM · YEAR IN REVIEW'}</div>
-        <h1 className="mt-2 text-3xl text-[#e2c78b]">{year} 海克斯大乱斗年终总结{fiveStackOnly && ' · 好友五排'}</h1>
-        <div className="mt-3 text-base">{profile.riotId} · {getAreaName(profile.areaId)}</div>
-        <div className="muted mt-2 text-sm">覆盖 {summary.earliestMatchMs ? formatBeijingDate(summary.earliestMatchMs) : '—'} ~ {summary.latestMatchMs ? formatBeijingDate(summary.latestMatchMs) : '—'} · 有效 {summary.validMatchesCount} 场 · 已排除 {summary.excludedMatchesCount} 场</div>
+    <article id={posterId} className="space-y-2 bg-page p-6 text-[13px] text-ink"
+      style={{ position: 'fixed', left: '-10000px', top: 0, width: 720 }}>
+      <header className="flex items-center gap-4 rounded bg-box p-5">
+        <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-well text-2xl font-bold text-sub">
+          {profile.riotId.slice(0, 1)}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="text-xs text-sub">{year} 海克斯大乱斗年终总结{fiveStackOnly && '（好友五排）'}</div>
+          <h1 className="mt-1 text-2xl font-bold break-all">
+            {tag < 0 ? profile.riotId : <>{profile.riotId.slice(0, tag)}<span className="ml-1 font-normal text-faint">{profile.riotId.slice(tag)}</span></>}
+          </h1>
+          <div className="mt-1 flex flex-wrap gap-x-3 text-xs text-sub">
+            <span className="tag">{getAreaName(profile.areaId)}</span>
+            <span>{summary.earliestMatchMs ? formatBeijingDate(summary.earliestMatchMs) : '—'} 至 {summary.latestMatchMs ? formatBeijingDate(summary.latestMatchMs) : '—'}</span>
+            <span>计入 {summary.validMatchesCount} 场，排除 {summary.excludedMatchesCount} 场</span>
+          </div>
+        </div>
       </header>
 
-      <section className="grid grid-cols-2 gap-4">
-        <div className="rounded-xl border border-[#c8aa6e]/50 p-5">
-          <div className="muted text-sm">场均对英雄总伤害</div>
-          <div className="mt-2 text-3xl text-[#e2c78b]">{formatInteger(summary.avgDamageToChampions)}</div>
-          <div className="text-cyan-300">{formatWan(summary.avgDamageToChampions)}</div>
+      <section className="grid grid-cols-[auto_1fr_1fr] items-center gap-8 rounded bg-box px-6 py-5">
+        <div className="grid justify-items-center gap-1 text-xs text-sub">
+          <WinRateRing wins={summary.wins} losses={summary.losses} />
+          <span><span className="text-win-ink">{summary.wins} 胜</span>　<span className="text-loss-ink">{summary.losses} 负</span></span>
         </div>
-        <div className="rounded-xl border border-cyan-700/50 p-5">
-          <div className="muted text-sm">场均承受总伤害</div>
-          <div className="mt-2 text-3xl text-[#e2c78b]">{formatInteger(summary.avgDamageTaken)}</div>
-          <div className="text-cyan-300">{formatWan(summary.avgDamageTaken)}</div>
+        <div>
+          <div className="stat-label">场均对英雄伤害</div>
+          <div className="stat-value">{formatInteger(summary.avgDamageToChampions)}</div>
+          <div className="stat-foot">累计 {formatWan(summary.totalDamageToChampions)}</div>
+        </div>
+        <div>
+          <div className="stat-label">场均承受伤害</div>
+          <div className="stat-value">{formatInteger(summary.avgDamageTaken)}</div>
+          <div className="stat-foot">累计 {formatWan(summary.totalDamageTaken)}</div>
         </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-4 text-sm">
-        <div>胜率 <strong className="text-[#e2c78b]">{formatPercent(summary.winRate)}</strong></div>
-        <div>{summary.wins} 胜 / {summary.losses} 负</div>
-        <div>累计对英雄伤害 {formatWan(summary.totalDamageToChampions)}</div>
-        <div>累计承伤 {formatWan(summary.totalDamageTaken)}</div>
-      </section>
-
-      <section className="grid grid-cols-2 gap-4">
+      <section className="grid grid-cols-2 gap-2">
         <Highlight match={summary.peakDamageMatch} title="单场最高对英雄伤害" champions={champions} damageKey="damageToChampions" />
         <Highlight match={summary.peakTakenMatch} title="单场最高承受伤害" champions={champions} damageKey="damageTaken" />
       </section>
 
       {fiveStackOnly && awards && (awards.mvp || awards.lvp) && (
-        <section>
-          <h2 className="mb-3 text-lg text-[#e2c78b]">好友五排 · 最强大腿 &amp; 最坑队友</h2>
+        <section className="rounded bg-box p-4">
+          <h2 className="mb-3 text-sm font-bold">好友五排的最强大腿与最坑队友</h2>
           <AwardCards awards={awards} champions={champions} />
         </section>
       )}
 
-      <section>
-        <h2 className="mb-3 text-lg text-[#e2c78b]">最常用英雄 Top 5</h2>
-        <div className="space-y-2">
-          {summary.topChampionsByCount.map((hero) => (
-            <div key={hero.championId} className="flex items-center justify-between gap-3 rounded-lg border border-[#263b50] p-3 text-sm">
-              <ChampionBadge championId={hero.championId} champions={champions} compact />
-              <span>{hero.count} 场</span>
-              <span>伤害 {formatWan(hero.avgDamageToChampions)}</span>
-              <span>承伤 {formatWan(hero.avgDamageTaken)}</span>
-            </div>
-          ))}
-        </div>
+      <section className="rounded bg-box">
+        <h2 className="border-b border-page px-4 py-3 text-sm font-bold">最常用英雄 Top 5</h2>
+        {summary.topChampionsByCount.map((hero) => (
+          <div key={hero.championId} className="grid grid-cols-[minmax(0,1fr)_70px_70px_110px_110px] items-center gap-3 border-t border-page px-4 py-2 text-xs first-of-type:border-t-0">
+            <ChampionBadge championId={hero.championId} champions={champions} compact />
+            <span className="text-right">{hero.count} 场</span>
+            <span className={`text-right ${winRateClass(hero.winRate)}`}>{formatPercent(hero.winRate)}</span>
+            <span className="text-right text-sub">伤害 {formatWan(hero.avgDamageToChampions)}</span>
+            <span className="text-right text-sub">承伤 {formatWan(hero.avgDamageTaken)}</span>
+          </div>
+        ))}
       </section>
     </article>
   );

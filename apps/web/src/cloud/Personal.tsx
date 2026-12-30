@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { computeYearlySummary, type SyncPlanResponse, type MatchSquadEvaluation } from '@mayhemdps/shared';
 import { MatchTable } from '../components/MatchTable';
 import { SharePoster } from '../components/SharePoster';
-import { SummaryDashboard } from '../components/SummaryDashboard';
+import { ChampionRanking, SummaryDashboard } from '../components/SummaryDashboard';
 import { exportElementToPng } from '../services/export';
 import { toMayhemMatch } from '../services/team-api';
 import { Attempt, Coverage, date, Load, range, useTeam } from './common';
@@ -85,21 +85,25 @@ export function Personal({ member }: { member: SyncPlanResponse['members'][numbe
       </div>
       <Load query={query} />
       {query.data && (
-        <>
+        <div className="op-layout">
+          <aside className="op-side">
+            <ChampionRanking summary={summary} champions={champions} />
+            <p className="panel box-body text-xs text-sub">
+              剔除设定按你的账号云端保存，仅影响你自己的统计视图，不影响他人和原始对局。
+            </p>
+          </aside>
+          <div className="op-main">
           {matches.length ? (
             <SummaryDashboard {...common} />
           ) : (
-            <p className="panel p-6">该成员本年度暂无战绩，请在桌面端同步或切换年份。</p>
+            <p className="panel box-body">该成员本年度暂无战绩，请在桌面端同步或切换年份。</p>
           )}
-          <p className="muted mt-5 text-sm">
-            剔除设定按你的账号云端保存，仅影响你自己的统计视图，不影响他人和原始对局。
-          </p>
           {save.error && (
             <p className="problem" role="alert">
               未能全部保存，已重新请求云端记录。{save.error.message}
             </p>
           )}
-          {save.isPending && <p role="status">正在保存剔除设定…</p>}
+          {save.isPending && <p role="status" className="text-xs text-sub">正在保存剔除设定…</p>}
           <fieldset disabled={save.isPending} className="min-w-0 disabled:opacity-60">
             <MatchTable
               matches={matches}
@@ -114,6 +118,10 @@ export function Personal({ member }: { member: SyncPlanResponse['members'][numbe
               onBulkUpdate={(changes) => save.mutate({ changes })}
             />
           </fieldset>
+          </div>
+        </div>
+      )}
+      {query.data && (
           <SharePoster
             {...common}
             posterId="cloud-poster"
@@ -125,7 +133,6 @@ export function Personal({ member }: { member: SyncPlanResponse['members'][numbe
               updatedAtMs: 0,
             }}
           />
-        </>
       )}
     </>
   );

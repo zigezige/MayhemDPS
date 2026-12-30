@@ -22,7 +22,7 @@ import { MatchTable } from './components/MatchTable';
 import { SharePoster } from './components/SharePoster';
 import { SquadFilterPanel } from './components/SquadFilterPanel';
 import { cancelSgpSync, checkSgpLocalStatus, getSgpJob, startSgpSync, type SyncRequest } from './services/sgp-local';
-import { SummaryDashboard } from './components/SummaryDashboard';
+import { ChampionRanking, SummaryDashboard } from './components/SummaryDashboard';
 import { SyncPanel, type ModeRuleForm, type SyncProgress } from './components/SyncPanel';
 import { pingExtension, send, subscribeBridge } from './services/bridge';
 import { exportElementToPng, exportProfileToJson, parseImportedBundle } from './services/export';
@@ -412,8 +412,10 @@ export default function App() {
     setCheckpoint(undefined);
   }
 
+  const hasProfile = Boolean(profile && friendMatcher);
+
   return (
-    <main className="mx-auto max-w-7xl px-6 pb-12">
+    <main className="op-shell">
       <HeaderBar
         profiles={profiles}
         current={profile}
@@ -430,34 +432,48 @@ export default function App() {
         onPng={() => void exportPng()}
         busy={busy}
       />
-      <SyncPanel
-        year={year}
-        available={available}
-        starting={starting}
-        running={Boolean(jobId)}
-        sgpProgress={sgpProgress}
-        sgpError={sgpError}
-        onSgpStart={startLocal}
-        onSgpCancel={() => void cancelSgpSync().catch((error: Error) => setSgpError(error.message))}
-        connected={connected}
-        profile={profile}
-        onStart={startSync}
-        onResume={resumeSync}
-        onPause={() => send('PAUSE_SYNC')}
-        onDetectExtension={() => void pingExtension().then(setConnected)}
-        status={status}
-        progress={progress}
-        errorCode={errorCode}
-        debugSample={debugSample}
-      />
-      {profile && friendMatcher ? (
-        <>
-          <SquadFilterPanel key={profile.profileKey} selfRiotId={profile.riotId} friendIds={friendIds}
-            linkedAliases={friendMatcher.linkedAliasesByFriendId} frequent={frequentTeammates}
-            total={yearMatches.length} fiveStackCount={fiveStacks.length} missingTeammatesCount={missingTeammatesCount}
-            fiveStackOnly={fiveStackOnly} onMode={setFiveStackOnly} onUpdate={handleUpdateFriendIds} />
-          <SummaryDashboard fiveStackOnly={fiveStackOnly} awards={fiveStackAwards} summary={summary} year={year} checkpoint={checkpoint} champions={champions} />
-          <MatchTable
+      <div className="op-layout">
+        <aside className="op-side">
+          {profile && friendMatcher && <ChampionRanking summary={summary} champions={champions} />}
+          {profile && friendMatcher && (
+            <SquadFilterPanel key={profile.profileKey} selfRiotId={profile.riotId} friendIds={friendIds}
+              linkedAliases={friendMatcher.linkedAliasesByFriendId} frequent={frequentTeammates}
+              total={yearMatches.length} fiveStackCount={fiveStacks.length} missingTeammatesCount={missingTeammatesCount}
+              fiveStackOnly={fiveStackOnly} onMode={setFiveStackOnly} onUpdate={handleUpdateFriendIds} />
+          )}
+          <SyncPanel
+            year={year}
+            available={available}
+            starting={starting}
+            running={Boolean(jobId)}
+            sgpProgress={sgpProgress}
+            sgpError={sgpError}
+            onSgpStart={startLocal}
+            onSgpCancel={() => void cancelSgpSync().catch((error: Error) => setSgpError(error.message))}
+            connected={connected}
+            profile={profile}
+            onStart={startSync}
+            onResume={resumeSync}
+            onPause={() => send('PAUSE_SYNC')}
+            onDetectExtension={() => void pingExtension().then(setConnected)}
+            status={status}
+            progress={progress}
+            errorCode={errorCode}
+            debugSample={debugSample}
+          />
+        </aside>
+        <div className="op-main">
+          {!hasProfile && (
+            <section className="panel px-6 py-12 text-center">
+              <h2 className="text-base font-bold">还没有档案</h2>
+              <p className="mt-2 text-sub">登录 LOL 客户端后在左侧开始同步，或导入已有的 JSON 档案。</p>
+              <button className="primary mt-4" onClick={() => void importJson()} disabled={busy}>导入 JSON</button>
+            </section>
+          )}
+          {profile && friendMatcher && (
+            <SummaryDashboard fiveStackOnly={fiveStackOnly} awards={fiveStackAwards} summary={summary} year={year} checkpoint={checkpoint} champions={champions} />
+          )}
+          {profile && friendMatcher && <MatchTable
             key={`${profile.profileKey}:${year}:${fiveStackOnly}`}
             matches={activeMatches}
             squadEvaluations={squadEvaluations}
@@ -477,14 +493,11 @@ export default function App() {
                 .then(() => database.getMatchesByProfile(profile.profileKey))
                 .then(setMatches);
             }}
-          />
-          <SharePoster fiveStackOnly={fiveStackOnly} awards={fiveStackAwards} profile={profile} year={year} summary={summary} champions={champions} />
-        </>
-      ) : (
-        <section className="panel p-9 text-center">
-          <h2 className="text-xl text-[#e2c78b]">还没有档案</h2>
-          <p className="muted mt-2">登录 LOL 客户端后开始同步，或导入已有 JSON 档案。</p>
-        </section>
+          />}
+        </div>
+      </div>
+      {profile && friendMatcher && (
+        <SharePoster fiveStackOnly={fiveStackOnly} awards={fiveStackAwards} profile={profile} year={year} summary={summary} champions={champions} />
       )}
     </main>
   );
